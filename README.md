@@ -4,6 +4,12 @@
 
 **What an AI portfolio is actually worth, in terms Finance will sign: each use case's claimed value, what was measured against a baseline and a control group, what Finance has validated, and which hours freed are capacity rather than cash. Stage gates, double counting and the pipeline cut line in one run; an agent drafts the portfolio board's note; the board decides.**
 
+> **Resumen en español.** Cuánto vale de verdad una cartera de casos de uso de IA, en cifras que Finanzas puede firmar. Separa el valor comprometido en el business case, el medido frente a una línea base (descontando lo que un grupo de control habría mejorado de todos modos) y el validado por Finanzas; las horas liberadas cuentan como capacidad, no como caja, hasta que se libera presupuesto. Detecta dos casos de uso que reclaman el mismo ahorro, aplica stage gates (responsable del beneficio, línea base, aprobación de riesgos, duración del piloto, retorno), prioriza el pipeline según la capacidad del trimestre, y un agente de Claude redacta la nota para el comité de cartera, que es quien decide.
+
+![The value ladder, use cases and board decisions for the sample portfolio](docs/img/example-output.png)
+
+*Rendered from the committed example output, synthetic data; see the [full value register](reports/example/value-register.md).*
+
 ## The problem
 
 AI transformation programmes approve use cases on business cases and then report adoption. A year in, the CFO asks what the programme has saved, and the answer mixes four different things: a business-case figure nobody re-measured, a KPI that improved for reasons that had nothing to do with AI, hours freed that never left a budget, and two use cases claiming the same saving. Pilots run on because nobody set a date to decide. This MVP keeps those apart, so the board funds, fixes or stops use cases on figures that will survive Finance's review.
