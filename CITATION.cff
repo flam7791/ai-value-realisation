@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use or refer to this software, please cite it as below."
+type: software
+title: ai-value-realisation
+abstract: "Value realisation for an AI use-case portfolio: stage gates, attributable value against baselines and control groups, a value ladder that keeps claimed, measured and Finance-validated value apart and capacity apart from cash, double-counting checks, pipeline ranking, and an agent that drafts the portfolio board note."
+authors:
+  - given-names: Flavio
+    family-names: Mericio
+version: 0.1.0
+date-released: "2026-12-09"
+license: MIT
+repository-code: "https://github.com/flam7791/ai-value-realisation"
+url: "https://github.com/flam7791/ai-value-realisation"
+keywords:
+  - ai-transformation
+  - benefits-realisation
+  - value-management
+  - portfolio-management
+  - ai-governance

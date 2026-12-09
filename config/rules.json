@@ -1,0 +1,38 @@
+{
+  "_about": "Portfolio value rules. Thresholds are illustrative policy for the sample organisation, not a standard: set your own with Finance and the portfolio board. Changing a threshold is a release (see OPERATIONS.md).",
+  "version": "2026-12-09",
+  "stages": ["idea", "assessed", "approved", "pilot", "scaled", "retired"],
+  "on_track_min_pct": 80,
+  "at_risk_min_pct": 50,
+  "run_rate_months": 3,
+  "pilot_max_months": 6,
+  "build_overrun_max_pct": 20,
+  "payback_horizon_months": 24,
+  "capacity_weeks_next_quarter": 16,
+  "gates": {
+    "G1": {"severity": "high", "from_stage": "approved", "text": "no benefit owner named"},
+    "G2": {"severity": "high", "from_stage": "approved", "text": "no baseline with a source for a financial benefit"},
+    "G2N": {"severity": "medium", "from_stage": "approved", "text": "no baseline for a non-financial benefit"},
+    "G3": {"severity": "high", "from_stage": "pilot", "text": "tier 1 use case live without risk sign-off"},
+    "G4": {"severity": "medium", "from_stage": "scaled", "text": "scaled with no financial benefit validated by Finance"},
+    "G5": {"severity": "medium", "from_stage": "approved", "text": "unit value not agreed with Finance"},
+    "G6": {"severity": "medium", "from_stage": "pilot", "text": "pilot running longer than the limit without a decision"},
+    "G7": {"severity": "medium", "from_stage": "approved", "text": "build cost over budget beyond the limit"},
+    "G8": {"severity": "low", "from_stage": "pilot", "text": "no control group: the whole change is attributed to the use case"},
+    "G9": {"severity": "medium", "from_stage": "pilot", "text": "months without a measurement since go-live"},
+    "V1": {"severity": "medium", "from_stage": "pilot", "text": "at risk: measured run-rate below the on-track threshold"},
+    "V2": {"severity": "high", "from_stage": "pilot", "text": "off track: measured run-rate below the at-risk threshold"},
+    "G10": {"severity": "medium", "from_stage": "pilot", "text": "no payback within the horizon on measured value"},
+    "D1": {"severity": "medium", "from_stage": "pilot", "text": "KPI shared with another use case: measured value not allocated"},
+    "D2": {"severity": "medium", "from_stage": "approved", "text": "claims on a benefit pool exceed the pool"}
+  },
+  "options": {
+    "risk_signoff": ["obtain risk sign-off before the pilot continues", "pause the pilot until sign-off"],
+    "owner": ["name a benefit owner before build starts", "return the use case to assessed"],
+    "baseline": ["set a baseline before the next stage gate", "pause the stage gate until a baseline exists"],
+    "pilot": ["scale", "extend the pilot once with an exit date", "stop"],
+    "off_track": ["continue with a recovery plan and a dated review", "reduce scope to the benefits that are measured", "stop and release the run cost"],
+    "pool": ["allocate the pool between the use cases and restate their business cases", "measure each use case on its own KPI before any further claim"],
+    "pipeline": ["approve the use cases above the cut line", "change the capacity for next quarter", "re-rank with different weights"]
+  }
+}

@@ -1,0 +1,15 @@
+# Design decisions
+
+| # | Decision | Alternatives considered | Why |
+|---|---|---|---|
+| D1 | Three rungs kept apart: claimed, measured, validated | One "benefits delivered" figure | A board that cannot tell a business-case figure from a Finance-recognised one funds the wrong use cases, and the CFO stops trusting the programme |
+| D2 | Efficiency benefits are capacity until Finance records a budget released; capacity is never added to cash | Value hours at the loaded rate and call it savings | Freed hours are real but they only become cash when a cost line moves; this is where efficiency claims are most often challenged in a Finance review. Hours released are worked back from the budget released at the agreed hourly rate, which assumes the released budget bought hours at that rate |
+| D3 | Attributable change net of a control group where one exists, and the figure before it shown next to it | Before/after only | KPIs move for other reasons (a new ERP, seasonality, better parts logistics); showing both figures makes the size of that effect visible |
+| D4 | No baseline, no measured value | Estimate a baseline from the first live month | An estimated baseline after go-live already contains the effect; the honest answer is a decision to set one |
+| D5 | A KPI series claimed by two use cases is credited to neither; pools cap the claims | Split the value pro rata | Allocation is a business decision with consequences for two sponsors; the tool shows the double count and leaves the split to the board |
+| D6 | Run-rate over the last three measured months (a missing month is a finding), judged only after the business case's full run-rate month | Cumulative to date | Cumulative figures punish late starters and flatter early ones; a ramp-up month is not a failure |
+| D7 | Thresholds, gates and options in one rules file | Thresholds in code | Finance and the portfolio office can review and change them without a developer, as a release |
+| D8 | The note agent lists options exactly as configured and recommends none | Let the model recommend | The board owns the decision and its minutes must show it took it |
+| D9 | Payback on measured value and on validated value, judged against a horizon | One payback figure | Payback on measured time value flatters efficiency use cases; the validated figure is the one Finance will defend. Validated payback averages every validated month, ramp-up included, so it is conservative; once scaled, a use case is also judged on it |
+| D10 | No dependencies, no model calls in the pipeline | A portfolio-management platform | Runs anywhere, reproducible in CI; the model only drafts the note |
+| D11 | A cost benefit is valued at the rate Finance agrees, and only the recurring part counts | Count one-off releases too | The sample's inventory benefit is the carrying cost of the lower stock at 18% a year, which includes the cost of capital; the one-off working-capital release (about EUR 3.5 million of lower inventory) is a balance-sheet effect and is not counted as a saving |

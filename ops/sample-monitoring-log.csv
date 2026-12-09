@@ -1,0 +1,4 @@
+# SAMPLE DATA - invented to show the log format. Not from any real deployment.
+month,live_financial_benefits,with_baseline,scaled_without_validation_3_months,measurement_gaps,notes_drafted,check_note_failures,decisions_carried_over,notes
+2026-10,7,6,1,1,1,1,0,a draft called the measured run-rate "realised"; added as eval case V06
+2026-11,8,7,1,1,1,0,1,UC02 pilot decision carried over from October

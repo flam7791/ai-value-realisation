@@ -1,0 +1,131 @@
+{
+  "organisation": "Northwind Industrial (fictional equipment manufacturer)",
+  "currency": "EUR",
+  "pools": [
+    {"id": "PL01", "name": "Shared-services tickets handled by people", "annual_value": 1036800,
+     "basis": "9,000 tickets a month at EUR 9.60 each (12 minutes at the Finance-agreed rate of EUR 48 an hour)"}
+  ],
+  "use_cases": [
+    {"id": "UC01", "name": "Accounts-payable invoice copilot", "sponsor": "Chief Financial Officer", "benefit_owner": "Head of Accounts Payable",
+     "stage": "scaled", "stage_since": "2026-06-01", "go_live": "2026-04-01",
+     "triage": {"personal_data": false, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 120000, "build_actual": 112000, "run_per_month": 3500},
+     "benefits": [
+       {"id": "B01", "kpi_id": "K-AP-MIN", "kpi": "handling minutes per invoice", "type": "efficiency", "direction": "down",
+        "baseline": {"value": 14.0, "source": "AP time study", "measured": "2026-01/2026-02"}, "target": 8.0,
+        "unit_value": 0.8, "minutes_per_unit": 1, "unit_value_agreed_with_finance": true,
+        "annual_claim": 345600, "full_run_rate_from": "2026-07"}
+     ]},
+    {"id": "UC02", "name": "Field service knowledge assistant", "sponsor": "Chief Operating Officer", "benefit_owner": "Head of Field Service",
+     "stage": "pilot", "stage_since": "2026-04-01", "go_live": "2026-05-01",
+     "triage": {"personal_data": false, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 180000, "build_actual": 175000, "run_per_month": 6000},
+     "benefits": [
+       {"id": "B02", "kpi_id": "K-MTTR", "kpi": "hours to repair per job (pilot region)", "type": "efficiency", "direction": "down",
+        "baseline": {"value": 3.6, "source": "service management system", "measured": "2026-01/2026-04"}, "target": 3.0,
+        "control_baseline": 3.55, "unit_value": 62.0, "minutes_per_unit": 60, "unit_value_agreed_with_finance": true,
+        "annual_claim": 401760, "full_run_rate_from": "2026-08"},
+       {"id": "B03", "kpi_id": "K-FTF", "kpi": "first-time-fix rate, % (pilot region)", "type": "non_financial", "direction": "up",
+        "baseline": {"value": 71.0, "source": "service management system", "measured": "2026-01/2026-04"}, "target": 78.0}
+     ]},
+    {"id": "UC03", "name": "Sales proposal generator", "sponsor": "Chief Commercial Officer", "benefit_owner": "Head of Sales Operations",
+     "stage": "pilot", "stage_since": "2026-08-01", "go_live": "2026-08-01",
+     "triage": {"personal_data": true, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": "2026-07-20",
+     "costs": {"build_budget": 90000, "build_actual": 95000, "run_per_month": 4000},
+     "benefits": [
+       {"id": "B04", "kpi_id": "K-WIN", "kpi": "proposal win rate, %", "type": "revenue", "direction": "up",
+        "baseline": null, "target": null, "unit_value": null, "unit_value_agreed_with_finance": false,
+        "annual_claim": 600000, "full_run_rate_from": "2026-11"}
+     ]},
+    {"id": "UC04", "name": "Demand forecasting for finished goods", "sponsor": "Chief Supply Chain Officer", "benefit_owner": "Head of Supply Planning",
+     "stage": "scaled", "stage_since": "2026-03-01", "go_live": "2026-01-01",
+     "triage": {"personal_data": false, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 260000, "build_actual": 240000, "run_per_month": 9000},
+     "benefits": [
+       {"id": "B05", "kpi_id": "K-FGI", "kpi": "average finished-goods inventory, EUR thousand", "type": "cost", "direction": "down",
+        "baseline": {"value": 42000, "source": "general ledger", "measured": "2025-07/2025-12"}, "target": 39500,
+        "unit_value": 15.0, "unit_value_agreed_with_finance": true,
+        "annual_claim": 540000, "full_run_rate_from": "2026-06"}
+     ]},
+    {"id": "UC05", "name": "Employee helpdesk assistant", "sponsor": "Chief People Officer", "benefit_owner": "Head of HR Services",
+     "stage": "scaled", "stage_since": "2026-07-01", "go_live": "2026-06-01",
+     "triage": {"personal_data": true, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": "2026-05-15",
+     "costs": {"build_budget": 70000, "build_actual": 74000, "run_per_month": 2500},
+     "benefits": [
+       {"id": "B06", "kpi_id": "K-SSC", "kpi": "shared-services tickets handled by people per month", "type": "efficiency", "direction": "down", "pool": "PL01",
+        "baseline": {"value": 9000, "source": "shared-services ticketing system", "measured": "2026-01/2026-05"}, "target": 5400,
+        "unit_value": 9.6, "minutes_per_unit": 12, "unit_value_agreed_with_finance": true,
+        "annual_claim": 414720, "full_run_rate_from": "2026-09"}
+     ]},
+    {"id": "UC06", "name": "Predictive maintenance on assembly lines", "sponsor": "Chief Operating Officer", "benefit_owner": "Head of Manufacturing Engineering",
+     "stage": "scaled", "stage_since": "2026-06-01", "go_live": "2026-02-01",
+     "triage": {"personal_data": false, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 450000, "build_actual": 610000, "run_per_month": 18000},
+     "benefits": [
+       {"id": "B07", "kpi_id": "K-DT", "kpi": "unplanned downtime minutes per month (lines with sensors)", "type": "cost", "direction": "down",
+        "baseline": {"value": 2400, "source": "manufacturing execution system", "measured": "2025-08/2026-01"}, "target": 1500,
+        "control_baseline": 2300, "unit_value": 95.0, "unit_value_agreed_with_finance": true,
+        "annual_claim": 1026000, "full_run_rate_from": "2026-07"}
+     ]},
+    {"id": "UC07", "name": "Contract review assistant", "sponsor": "General Counsel", "benefit_owner": null,
+     "stage": "approved", "stage_since": "2026-10-15", "go_live": null,
+     "triage": {"personal_data": true, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 110000, "build_actual": 0, "run_per_month": 0},
+     "benefits": [
+       {"id": "B09", "kpi_id": "K-CONTRACT", "kpi": "lawyer hours per supplier contract", "type": "efficiency", "direction": "down",
+        "baseline": {"value": 6.5, "source": "legal matter system", "measured": "2026-04/2026-09"}, "target": 4.0,
+        "unit_value": 85.0, "minutes_per_unit": 60, "unit_value_agreed_with_finance": true,
+        "annual_claim": 153000, "full_run_rate_from": "2027-06"}
+     ]},
+    {"id": "UC08", "name": "IT service desk agent", "sponsor": "Chief Information Officer", "benefit_owner": "Head of IT Service Management",
+     "stage": "pilot", "stage_since": "2026-08-01", "go_live": "2026-08-01",
+     "triage": {"personal_data": true, "customer_facing": false, "autonomy": "act", "regulated_use": false}, "risk_signoff": "2026-07-28",
+     "costs": {"build_budget": 140000, "build_actual": 150000, "run_per_month": 5000},
+     "benefits": [
+       {"id": "B08", "kpi_id": "K-SSC", "kpi": "shared-services tickets handled by people per month", "type": "efficiency", "direction": "down", "pool": "PL01",
+        "baseline": {"value": 9000, "source": "shared-services ticketing system", "measured": "2026-01/2026-05"}, "target": 2500,
+        "unit_value": 9.6, "minutes_per_unit": 12, "unit_value_agreed_with_finance": true,
+        "annual_claim": 748800, "full_run_rate_from": "2026-11"}
+     ]},
+    {"id": "UC09", "name": "Visual quality inspection", "sponsor": "Chief Operating Officer", "benefit_owner": "Head of Quality",
+     "stage": "assessed", "stage_since": "2026-10-01", "go_live": null,
+     "triage": {"personal_data": false, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 0, "build_actual": 0, "run_per_month": 0},
+     "effort_weeks": 14, "confidence": 0.6,
+     "benefits": [
+       {"id": "B10", "kpi_id": "K-SCRAP", "kpi": "scrap cost per month, EUR", "type": "cost", "direction": "down",
+        "baseline": {"value": 210000, "source": "cost accounting", "measured": "2026-01/2026-09"}, "target": 170000,
+        "unit_value": 1.0, "unit_value_agreed_with_finance": true, "annual_claim": 480000, "full_run_rate_from": null}
+     ]},
+    {"id": "UC10", "name": "Customer complaint triage agent", "sponsor": "Chief Customer Officer", "benefit_owner": "Head of Customer Care",
+     "stage": "pilot", "stage_since": "2026-10-01", "go_live": "2026-10-01",
+     "triage": {"personal_data": true, "customer_facing": true, "autonomy": "act", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 160000, "build_actual": 120000, "run_per_month": 4500},
+     "benefits": [
+       {"id": "B11", "kpi_id": "K-CMP", "kpi": "handling minutes per complaint", "type": "efficiency", "direction": "down",
+        "baseline": {"value": 25.0, "source": "customer care case system", "measured": "2026-04/2026-09"}, "target": 17.0,
+        "unit_value": 0.8, "minutes_per_unit": 1, "unit_value_agreed_with_finance": true,
+        "annual_claim": 92160, "full_run_rate_from": "2027-01"}
+     ]},
+    {"id": "UC11", "name": "Supplier risk summariser", "sponsor": "Chief Procurement Officer", "benefit_owner": "Head of Supplier Management",
+     "stage": "idea", "stage_since": "2026-11-05", "go_live": null,
+     "triage": {"personal_data": false, "customer_facing": false, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 0, "build_actual": 0, "run_per_month": 0},
+     "effort_weeks": 6, "confidence": 0.5,
+     "benefits": [
+       {"id": "B12", "kpi_id": "K-SUPRISK", "kpi": "analyst hours per supplier review", "type": "efficiency", "direction": "down",
+        "baseline": null, "target": null, "unit_value": 48.0, "minutes_per_unit": 60, "unit_value_agreed_with_finance": true,
+        "annual_claim": 150000, "full_run_rate_from": null}
+     ]},
+    {"id": "UC12", "name": "Marketing content generator", "sponsor": "Chief Marketing Officer", "benefit_owner": null,
+     "stage": "idea", "stage_since": "2026-11-20", "go_live": null,
+     "triage": {"personal_data": false, "customer_facing": true, "autonomy": "suggest", "regulated_use": false}, "risk_signoff": null,
+     "costs": {"build_budget": 0, "build_actual": 0, "run_per_month": 0},
+     "effort_weeks": 4, "confidence": 0.4,
+     "benefits": [
+       {"id": "B13", "kpi_id": "K-MKT", "kpi": "agency spend per campaign, EUR", "type": "cost", "direction": "down",
+        "baseline": null, "target": null, "unit_value": 1.0, "unit_value_agreed_with_finance": false,
+        "annual_claim": 90000, "full_run_rate_from": null}
+     ]}
+  ]
+}

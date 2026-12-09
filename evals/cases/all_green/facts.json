@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "tool": "avr",
+    "version": "0.1.0",
+    "sample_data": true,
+    "status": "PROPOSALS for the portfolio board; measured figures are not Finance-validated unless marked validated"
+  },
+  "organisation": "Northwind Industrial (fictional equipment manufacturer)",
+  "currency": "EUR",
+  "as_of": "2026-11-30",
+  "rules_version": "2026-12-09",
+  "thresholds": {
+    "on_track_min_pct": 80,
+    "at_risk_min_pct": 50,
+    "run_rate_months": 3,
+    "pilot_max_months": 6,
+    "build_overrun_max_pct": 20
+  },
+  "portfolio": {
+    "use_cases": 2,
+    "live": 2,
+    "approved_not_live": 0,
+    "by_rag": {
+      "red": 0,
+      "amber": 0,
+      "green": 2,
+      "pipeline": 0
+    },
+    "findings": {
+      "high": 0,
+      "medium": 0,
+      "low": 2
+    },
+    "decisions": 0,
+    "value": {
+      "claimed_annual_gross": 885600,
+      "pool_overclaim_excluded_annual": 0,
+      "claimed_annual": 885600,
+      "measured_run_rate_annual": 955208,
+      "measured_run_rate_by_type_annual": {
+        "efficiency": 328208,
+        "cost": 627000,
+        "revenue": 0
+      },
+      "measured_to_date": 566442,
+      "cash_released_to_date": 95000,
+      "validated_cost_and_revenue_to_date": 327000,
+      "validated_total_to_date": 422000,
+      "capacity_hours_freed_to_date": 3566,
+      "capacity_hours_not_released_to_date": 1587,
+      "capacity_value_not_released_to_date": 76192,
+      "unallocated_shared_run_rate_annual": 0,
+      "value_at_risk_annual": 0,
+      "value_at_risk_by_type_annual": {
+        "efficiency": 0,
+        "cost": 0,
+        "revenue": 0
+      }
+    },
+    "costs": {
+      "build_budget": 380000,
+      "build_actual": 352000,
+      "run_per_month": 12500
+    }
+  },
+  "decisions_for_board": [],
+  "use_cases": [
+    {
+      "id": "UC01",
+      "name": "Accounts-payable invoice copilot",
+      "sponsor": "Chief Financial Officer",
+      "benefit_owner": "Head of Accounts Payable",
+      "stage": "scaled",
+      "stage_since": "2026-06-01",
+      "months_in_stage": 5,
+      "go_live": "2026-04-01",
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 120000,
+        "build_actual": 112000,
+        "run_per_month": 3500
+      },
+      "benefits": [
+        {
+          "id": "B01",
+          "kpi_id": "K-AP-MIN",
+          "kpi": "handling minutes per invoice",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 8.0,
+          "annual_claim": 345600,
+          "unit_value": 0.8,
+          "full_run_rate_from": "2026-07",
+          "pool": null,
+          "baseline": 14.0,
+          "baseline_source": "AP time study",
+          "months_measured": 8,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 8.33,
+          "run_rate_annual": 328208,
+          "run_rate_before_control_annual": 328208,
+          "measured_to_date": 171192,
+          "hours_freed_to_date": 3566,
+          "realisation_pct": 95,
+          "status": "on track",
+          "validated_months": [
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "cash_released_to_date": 95000,
+          "validated_value_to_date": 0,
+          "validated_by": "Finance (FP&A)",
+          "capacity_value_not_released_to_date": 76192,
+          "capacity_hours_not_released_to_date": 1587
+        }
+      ],
+      "value": {
+        "claimed_annual": 345600,
+        "measured_run_rate_annual": 328208,
+        "measured_to_date": 171192,
+        "cash_released_to_date": 95000,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 3566,
+        "capacity_value_not_released_to_date": 76192,
+        "capacity_hours_not_released_to_date": 1587,
+        "net_per_month_measured": 23851,
+        "payback_months_measured": 5,
+        "validated_per_month": 19000,
+        "payback_months_validated": 7
+      },
+      "findings": [
+        {
+          "code": "G8",
+          "severity": "low",
+          "text": "no control group: the whole change is attributed to the use case: B01"
+        }
+      ],
+      "rag": "green"
+    },
+    {
+      "id": "UC04",
+      "name": "Demand forecasting for finished goods",
+      "sponsor": "Chief Supply Chain Officer",
+      "benefit_owner": "Head of Supply Planning",
+      "stage": "scaled",
+      "stage_since": "2026-03-01",
+      "months_in_stage": 8,
+      "go_live": "2026-01-01",
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 260000,
+        "build_actual": 240000,
+        "run_per_month": 9000
+      },
+      "benefits": [
+        {
+          "id": "B05",
+          "kpi_id": "K-FGI",
+          "kpi": "average finished-goods inventory, EUR thousand",
+          "type": "cost",
+          "direction": "down",
+          "target": 39500,
+          "annual_claim": 540000,
+          "unit_value": 15.0,
+          "full_run_rate_from": "2026-06",
+          "pool": null,
+          "baseline": 42000,
+          "baseline_source": "general ledger",
+          "months_measured": 11,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 38516.67,
+          "run_rate_annual": 627000,
+          "run_rate_before_control_annual": 627000,
+          "measured_to_date": 395250,
+          "realisation_pct": 116,
+          "status": "on track",
+          "validated_months": [
+            "2026-03",
+            "2026-04",
+            "2026-05",
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10"
+          ],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 327000,
+          "validated_by": "Finance (Controlling)"
+        }
+      ],
+      "value": {
+        "claimed_annual": 540000,
+        "measured_run_rate_annual": 627000,
+        "measured_to_date": 395250,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 327000,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0,
+        "net_per_month_measured": 43250,
+        "payback_months_measured": 6,
+        "validated_per_month": 40875,
+        "payback_months_validated": 8
+      },
+      "findings": [
+        {
+          "code": "G8",
+          "severity": "low",
+          "text": "no control group: the whole change is attributed to the use case: B05"
+        }
+      ],
+      "rag": "green"
+    }
+  ],
+  "pools": [],
+  "unallocated_shared_kpis": [],
+  "pipeline": {
+    "capacity_weeks": 16,
+    "weeks_used": 0,
+    "ranked": [],
+    "not_ready": []
+  }
+}

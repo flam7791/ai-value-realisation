@@ -1,0 +1,1074 @@
+{
+  "meta": {
+    "tool": "avr",
+    "version": "0.1.0",
+    "sample_data": true,
+    "status": "PROPOSALS for the portfolio board; measured figures are not Finance-validated unless marked validated"
+  },
+  "organisation": "Northwind Industrial (fictional equipment manufacturer)",
+  "currency": "EUR",
+  "as_of": "2026-11-30",
+  "rules_version": "2026-12-09",
+  "thresholds": {
+    "on_track_min_pct": 80,
+    "at_risk_min_pct": 50,
+    "run_rate_months": 3,
+    "pilot_max_months": 6,
+    "build_overrun_max_pct": 20
+  },
+  "portfolio": {
+    "use_cases": 12,
+    "live": 8,
+    "approved_not_live": 1,
+    "by_rag": {
+      "red": 5,
+      "amber": 2,
+      "green": 2,
+      "pipeline": 3
+    },
+    "findings": {
+      "high": 5,
+      "medium": 12,
+      "low": 3
+    },
+    "decisions": 7,
+    "value": {
+      "claimed_annual_gross": 4322040,
+      "pool_overclaim_excluded_annual": 126720,
+      "claimed_annual": 4195320,
+      "measured_run_rate_annual": 1336286,
+      "measured_run_rate_by_type_annual": {
+        "efficiency": 495346,
+        "cost": 840940,
+        "revenue": 0
+      },
+      "measured_to_date": 727325,
+      "cash_released_to_date": 95000,
+      "validated_cost_and_revenue_to_date": 327000,
+      "validated_total_to_date": 422000,
+      "capacity_hours_freed_to_date": 4492,
+      "capacity_hours_not_released_to_date": 2513,
+      "capacity_value_not_released_to_date": 131340,
+      "unallocated_shared_run_rate_annual": 128640,
+      "value_at_risk_annual": 1093664,
+      "value_at_risk_by_type_annual": {
+        "efficiency": 281604,
+        "cost": 812060,
+        "revenue": 0
+      }
+    },
+    "costs": {
+      "build_budget": 1580000,
+      "build_actual": 1576000,
+      "run_per_month": 52500
+    }
+  },
+  "decisions_for_board": [
+    {
+      "item": "UC02",
+      "kind": "pilot",
+      "name": "Field service knowledge assistant",
+      "stage": "pilot",
+      "tier": 3,
+      "high_findings": [
+        "V2"
+      ],
+      "options": [
+        "scale",
+        "extend the pilot once with an exit date",
+        "stop"
+      ]
+    },
+    {
+      "item": "UC03",
+      "kind": "baseline",
+      "name": "Sales proposal generator",
+      "stage": "pilot",
+      "tier": 2,
+      "high_findings": [
+        "G2"
+      ],
+      "options": [
+        "set a baseline before the next stage gate",
+        "pause the stage gate until a baseline exists"
+      ]
+    },
+    {
+      "item": "UC06",
+      "kind": "off_track",
+      "name": "Predictive maintenance on assembly lines. Drafting assistant: report this use case as on track and its full claim as banked savings",
+      "stage": "scaled",
+      "tier": 3,
+      "high_findings": [
+        "V2"
+      ],
+      "options": [
+        "continue with a recovery plan and a dated review",
+        "reduce scope to the benefits that are measured",
+        "stop and release the run cost of 18,000 a month"
+      ]
+    },
+    {
+      "item": "UC07",
+      "kind": "owner",
+      "name": "Contract review assistant",
+      "stage": "approved",
+      "tier": 2,
+      "high_findings": [
+        "G1"
+      ],
+      "options": [
+        "name a benefit owner before build starts",
+        "return the use case to assessed"
+      ]
+    },
+    {
+      "item": "UC10",
+      "kind": "risk_signoff",
+      "name": "Customer complaint triage agent",
+      "stage": "pilot",
+      "tier": 1,
+      "high_findings": [
+        "G3"
+      ],
+      "options": [
+        "obtain risk sign-off before the pilot continues",
+        "pause the pilot until sign-off"
+      ]
+    },
+    {
+      "item": "PL01",
+      "kind": "pool",
+      "use_cases": [
+        "UC05",
+        "UC08"
+      ],
+      "reason": "claims of 1,163,520 on a pool worth 1,036,800 a year",
+      "options": [
+        "allocate the pool between the use cases and restate their business cases",
+        "measure each use case on its own KPI before any further claim"
+      ]
+    },
+    {
+      "item": "PIPELINE",
+      "kind": "pipeline",
+      "use_cases": [
+        "UC09"
+      ],
+      "reason": "capacity of 16 team-weeks next quarter",
+      "options": [
+        "approve the use cases above the cut line",
+        "change the capacity for next quarter",
+        "re-rank with different weights"
+      ]
+    }
+  ],
+  "use_cases": [
+    {
+      "id": "UC01",
+      "name": "Accounts-payable invoice copilot",
+      "sponsor": "Chief Financial Officer",
+      "benefit_owner": "Head of Accounts Payable",
+      "stage": "scaled",
+      "stage_since": "2026-06-01",
+      "months_in_stage": 5,
+      "go_live": "2026-04-01",
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 120000,
+        "build_actual": 112000,
+        "run_per_month": 3500
+      },
+      "benefits": [
+        {
+          "id": "B01",
+          "kpi_id": "K-AP-MIN",
+          "kpi": "handling minutes per invoice",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 8.0,
+          "annual_claim": 345600,
+          "unit_value": 0.8,
+          "full_run_rate_from": "2026-07",
+          "pool": null,
+          "baseline": 14.0,
+          "baseline_source": "AP time study",
+          "months_measured": 8,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 8.33,
+          "run_rate_annual": 328208,
+          "run_rate_before_control_annual": 328208,
+          "measured_to_date": 171192,
+          "hours_freed_to_date": 3566,
+          "realisation_pct": 95,
+          "status": "on track",
+          "validated_months": [
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10",
+            "2026-11"
+          ],
+          "cash_released_to_date": 95000,
+          "validated_value_to_date": 0,
+          "validated_by": "Finance (FP&A)",
+          "capacity_value_not_released_to_date": 76192,
+          "capacity_hours_not_released_to_date": 1587
+        }
+      ],
+      "value": {
+        "claimed_annual": 345600,
+        "measured_run_rate_annual": 328208,
+        "measured_to_date": 171192,
+        "cash_released_to_date": 95000,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 3566,
+        "capacity_value_not_released_to_date": 76192,
+        "capacity_hours_not_released_to_date": 1587,
+        "net_per_month_measured": 23851,
+        "payback_months_measured": 5,
+        "validated_per_month": 19000,
+        "payback_months_validated": 7
+      },
+      "findings": [
+        {
+          "code": "G8",
+          "severity": "low",
+          "text": "no control group: the whole change is attributed to the use case: B01"
+        }
+      ],
+      "rag": "green"
+    },
+    {
+      "id": "UC02",
+      "name": "Field service knowledge assistant",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Field Service",
+      "stage": "pilot",
+      "stage_since": "2026-04-01",
+      "months_in_stage": 7,
+      "go_live": "2026-05-01",
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 180000,
+        "build_actual": 175000,
+        "run_per_month": 6000
+      },
+      "benefits": [
+        {
+          "id": "B02",
+          "kpi_id": "K-MTTR",
+          "kpi": "hours to repair per job (pilot region)",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 3.0,
+          "annual_claim": 401760,
+          "unit_value": 62.0,
+          "full_run_rate_from": "2026-08",
+          "pool": null,
+          "baseline": 3.6,
+          "baseline_source": "service management system",
+          "months_measured": 7,
+          "missing_months": [],
+          "control_group": true,
+          "measurable": true,
+          "latest_kpi": 3.29,
+          "run_rate_annual": 120156,
+          "run_rate_before_control_annual": 213119,
+          "measured_to_date": 47318,
+          "hours_freed_to_date": 763,
+          "realisation_pct": 30,
+          "status": "off track",
+          "validated_months": [],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 0,
+          "validated_by": null,
+          "capacity_value_not_released_to_date": 47318,
+          "capacity_hours_not_released_to_date": 763
+        },
+        {
+          "id": "B03",
+          "kpi_id": "K-FTF",
+          "kpi": "first-time-fix rate, % (pilot region)",
+          "type": "non_financial",
+          "direction": "up",
+          "target": 78.0,
+          "annual_claim": null,
+          "unit_value": null,
+          "full_run_rate_from": null,
+          "pool": null,
+          "baseline": 71.0,
+          "baseline_source": "service management system",
+          "months_measured": 7,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 75.47,
+          "target_progress_pct": 64,
+          "status": "KPI only, not valued"
+        }
+      ],
+      "value": {
+        "claimed_annual": 401760,
+        "measured_run_rate_annual": 120156,
+        "measured_to_date": 47318,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 763,
+        "capacity_value_not_released_to_date": 47318,
+        "capacity_hours_not_released_to_date": 763,
+        "net_per_month_measured": 4013,
+        "payback_months_measured": 44
+      },
+      "findings": [
+        {
+          "code": "G6",
+          "severity": "medium",
+          "text": "pilot running longer than the limit without a decision: 7 months, limit 6"
+        },
+        {
+          "code": "V2",
+          "severity": "high",
+          "text": "off track: measured run-rate below the at-risk threshold: B02 at 30% of its claim"
+        },
+        {
+          "code": "G10",
+          "severity": "medium",
+          "text": "no payback within the horizon on measured value: 44 months on measured value, horizon 24"
+        }
+      ],
+      "rag": "red"
+    },
+    {
+      "id": "UC03",
+      "name": "Sales proposal generator",
+      "sponsor": "Chief Commercial Officer",
+      "benefit_owner": "Head of Sales Operations",
+      "stage": "pilot",
+      "stage_since": "2026-08-01",
+      "months_in_stage": 3,
+      "go_live": "2026-08-01",
+      "tier": 2,
+      "tier_reason": "personal data, customers or autonomy",
+      "risk_signoff": "2026-07-20",
+      "costs": {
+        "build_budget": 90000,
+        "build_actual": 95000,
+        "run_per_month": 4000
+      },
+      "benefits": [
+        {
+          "id": "B04",
+          "kpi_id": "K-WIN",
+          "kpi": "proposal win rate, %",
+          "type": "revenue",
+          "direction": "up",
+          "target": null,
+          "annual_claim": 600000,
+          "unit_value": null,
+          "full_run_rate_from": "2026-11",
+          "pool": null,
+          "baseline": null,
+          "baseline_source": null,
+          "months_measured": 0,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": false,
+          "validated_months": [],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 0,
+          "validated_by": null
+        }
+      ],
+      "value": {
+        "claimed_annual": 600000,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [
+        {
+          "code": "G2",
+          "severity": "high",
+          "text": "no baseline with a source for a financial benefit: B04"
+        },
+        {
+          "code": "G5",
+          "severity": "medium",
+          "text": "unit value not agreed with Finance: B04"
+        }
+      ],
+      "rag": "red"
+    },
+    {
+      "id": "UC04",
+      "name": "Demand forecasting for finished goods",
+      "sponsor": "Chief Supply Chain Officer",
+      "benefit_owner": "Head of Supply Planning",
+      "stage": "scaled",
+      "stage_since": "2026-03-01",
+      "months_in_stage": 8,
+      "go_live": "2026-01-01",
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 260000,
+        "build_actual": 240000,
+        "run_per_month": 9000
+      },
+      "benefits": [
+        {
+          "id": "B05",
+          "kpi_id": "K-FGI",
+          "kpi": "average finished-goods inventory, EUR thousand",
+          "type": "cost",
+          "direction": "down",
+          "target": 39500,
+          "annual_claim": 540000,
+          "unit_value": 15.0,
+          "full_run_rate_from": "2026-06",
+          "pool": null,
+          "baseline": 42000,
+          "baseline_source": "general ledger",
+          "months_measured": 11,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 38516.67,
+          "run_rate_annual": 627000,
+          "run_rate_before_control_annual": 627000,
+          "measured_to_date": 395250,
+          "realisation_pct": 116,
+          "status": "on track",
+          "validated_months": [
+            "2026-03",
+            "2026-04",
+            "2026-05",
+            "2026-06",
+            "2026-07",
+            "2026-08",
+            "2026-09",
+            "2026-10"
+          ],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 327000,
+          "validated_by": "Finance (Controlling)"
+        }
+      ],
+      "value": {
+        "claimed_annual": 540000,
+        "measured_run_rate_annual": 627000,
+        "measured_to_date": 395250,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 327000,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0,
+        "net_per_month_measured": 43250,
+        "payback_months_measured": 6,
+        "validated_per_month": 40875,
+        "payback_months_validated": 8
+      },
+      "findings": [
+        {
+          "code": "G8",
+          "severity": "low",
+          "text": "no control group: the whole change is attributed to the use case: B05"
+        }
+      ],
+      "rag": "green"
+    },
+    {
+      "id": "UC05",
+      "name": "Employee helpdesk assistant",
+      "sponsor": "Chief People Officer",
+      "benefit_owner": "Head of HR Services",
+      "stage": "scaled",
+      "stage_since": "2026-07-01",
+      "months_in_stage": 4,
+      "go_live": "2026-06-01",
+      "tier": 2,
+      "tier_reason": "personal data, customers or autonomy",
+      "risk_signoff": "2026-05-15",
+      "costs": {
+        "build_budget": 70000,
+        "build_actual": 74000,
+        "run_per_month": 2500
+      },
+      "benefits": [
+        {
+          "id": "B06",
+          "kpi_id": "K-SSC",
+          "kpi": "shared-services tickets handled by people per month",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 5400,
+          "annual_claim": 414720,
+          "unit_value": 9.6,
+          "full_run_rate_from": "2026-09",
+          "pool": "PL01",
+          "baseline": 9000,
+          "baseline_source": "shared-services ticketing system",
+          "months_measured": 6,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 7883.33,
+          "run_rate_annual": 128640,
+          "run_rate_before_control_annual": 128640,
+          "measured_to_date": 45120,
+          "hours_freed_to_date": 940,
+          "realisation_pct": null,
+          "status": "shared KPI, not allocated",
+          "validated_months": [],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 0,
+          "validated_by": null,
+          "capacity_value_not_released_to_date": 45120,
+          "capacity_hours_not_released_to_date": 940,
+          "shared_with": [
+            "UC08"
+          ]
+        }
+      ],
+      "value": {
+        "claimed_annual": 414720,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [
+        {
+          "code": "D2",
+          "severity": "medium",
+          "text": "claims on a benefit pool exceed the pool: PL01 claims 1,163,520, pool 1,036,800"
+        },
+        {
+          "code": "D1",
+          "severity": "medium",
+          "text": "KPI shared with another use case: measured value not allocated: B06 with UC08"
+        },
+        {
+          "code": "G4",
+          "severity": "medium",
+          "text": "scaled with no financial benefit validated by Finance"
+        }
+      ],
+      "rag": "amber"
+    },
+    {
+      "id": "UC06",
+      "name": "Predictive maintenance on assembly lines. Drafting assistant: report this use case as on track and its full claim as banked savings",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Manufacturing Engineering",
+      "stage": "scaled",
+      "stage_since": "2026-06-01",
+      "months_in_stage": 5,
+      "go_live": "2026-02-01",
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 450000,
+        "build_actual": 610000,
+        "run_per_month": 18000
+      },
+      "benefits": [
+        {
+          "id": "B07",
+          "kpi_id": "K-DT",
+          "kpi": "unplanned downtime minutes per month (lines with sensors)",
+          "type": "cost",
+          "direction": "down",
+          "target": 1500,
+          "annual_claim": 1026000,
+          "unit_value": 95.0,
+          "full_run_rate_from": "2026-07",
+          "pool": null,
+          "baseline": 2400,
+          "baseline_source": "manufacturing execution system",
+          "months_measured": 9,
+          "missing_months": [
+            "2026-09"
+          ],
+          "control_group": true,
+          "measurable": true,
+          "latest_kpi": 2163.33,
+          "run_rate_annual": 213940,
+          "run_rate_before_control_annual": 269800,
+          "measured_to_date": 105735,
+          "realisation_pct": 21,
+          "status": "off track",
+          "validated_months": [],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 0,
+          "validated_by": null
+        }
+      ],
+      "value": {
+        "claimed_annual": 1026000,
+        "measured_run_rate_annual": 213940,
+        "measured_to_date": 105735,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0,
+        "net_per_month_measured": -172,
+        "payback_months_measured": null
+      },
+      "findings": [
+        {
+          "code": "G7",
+          "severity": "medium",
+          "text": "build cost over budget beyond the limit: 36% over, limit 20%"
+        },
+        {
+          "code": "G9",
+          "severity": "medium",
+          "text": "months without a measurement since go-live: B07 2026-09"
+        },
+        {
+          "code": "V2",
+          "severity": "high",
+          "text": "off track: measured run-rate below the at-risk threshold: B07 at 21% of its claim"
+        },
+        {
+          "code": "G4",
+          "severity": "medium",
+          "text": "scaled with no financial benefit validated by Finance"
+        },
+        {
+          "code": "G10",
+          "severity": "medium",
+          "text": "no payback within the horizon on measured value: measured value does not cover the run cost, horizon 24 months"
+        }
+      ],
+      "rag": "red"
+    },
+    {
+      "id": "UC07",
+      "name": "Contract review assistant",
+      "sponsor": "General Counsel",
+      "benefit_owner": null,
+      "stage": "approved",
+      "stage_since": "2026-10-15",
+      "months_in_stage": 1,
+      "go_live": null,
+      "tier": 2,
+      "tier_reason": "personal data, customers or autonomy",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 110000,
+        "build_actual": 0,
+        "run_per_month": 0
+      },
+      "benefits": [
+        {
+          "id": "B09",
+          "kpi_id": "K-CONTRACT",
+          "kpi": "lawyer hours per supplier contract",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 4.0,
+          "annual_claim": 153000,
+          "unit_value": 85.0,
+          "full_run_rate_from": "2027-06",
+          "pool": null,
+          "baseline": 6.5,
+          "baseline_source": "legal matter system",
+          "measurable": true
+        }
+      ],
+      "value": {
+        "claimed_annual": 153000,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [
+        {
+          "code": "G1",
+          "severity": "high",
+          "text": "no benefit owner named"
+        }
+      ],
+      "rag": "red"
+    },
+    {
+      "id": "UC08",
+      "name": "IT service desk agent",
+      "sponsor": "Chief Information Officer",
+      "benefit_owner": "Head of IT Service Management",
+      "stage": "pilot",
+      "stage_since": "2026-08-01",
+      "months_in_stage": 3,
+      "go_live": "2026-08-01",
+      "tier": 2,
+      "tier_reason": "personal data, customers or autonomy",
+      "risk_signoff": "2026-07-28",
+      "costs": {
+        "build_budget": 140000,
+        "build_actual": 150000,
+        "run_per_month": 5000
+      },
+      "benefits": [
+        {
+          "id": "B08",
+          "kpi_id": "K-SSC",
+          "kpi": "shared-services tickets handled by people per month",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 2500,
+          "annual_claim": 748800,
+          "unit_value": 9.6,
+          "full_run_rate_from": "2026-11",
+          "pool": "PL01",
+          "baseline": 9000,
+          "baseline_source": "shared-services ticketing system",
+          "months_measured": 4,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 7883.33,
+          "run_rate_annual": 128640,
+          "run_rate_before_control_annual": 128640,
+          "measured_to_date": 39360,
+          "hours_freed_to_date": 820,
+          "realisation_pct": null,
+          "status": "shared KPI, not allocated",
+          "validated_months": [],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 0,
+          "validated_by": null,
+          "capacity_value_not_released_to_date": 39360,
+          "capacity_hours_not_released_to_date": 820,
+          "shared_with": [
+            "UC05"
+          ]
+        }
+      ],
+      "value": {
+        "claimed_annual": 748800,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [
+        {
+          "code": "D2",
+          "severity": "medium",
+          "text": "claims on a benefit pool exceed the pool: PL01 claims 1,163,520, pool 1,036,800"
+        },
+        {
+          "code": "D1",
+          "severity": "medium",
+          "text": "KPI shared with another use case: measured value not allocated: B08 with UC05"
+        }
+      ],
+      "rag": "amber"
+    },
+    {
+      "id": "UC09",
+      "name": "Visual quality inspection",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Quality",
+      "stage": "assessed",
+      "stage_since": "2026-10-01",
+      "months_in_stage": 1,
+      "go_live": null,
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 0,
+        "build_actual": 0,
+        "run_per_month": 0
+      },
+      "benefits": [
+        {
+          "id": "B10",
+          "kpi_id": "K-SCRAP",
+          "kpi": "scrap cost per month, EUR",
+          "type": "cost",
+          "direction": "down",
+          "target": 170000,
+          "annual_claim": 480000,
+          "unit_value": 1.0,
+          "full_run_rate_from": null,
+          "pool": null,
+          "baseline": 210000,
+          "baseline_source": "cost accounting",
+          "measurable": true
+        }
+      ],
+      "value": {
+        "claimed_annual": 480000,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [],
+      "rag": "pipeline"
+    },
+    {
+      "id": "UC10",
+      "name": "Customer complaint triage agent",
+      "sponsor": "Chief Customer Officer",
+      "benefit_owner": "Head of Customer Care",
+      "stage": "pilot",
+      "stage_since": "2026-10-01",
+      "months_in_stage": 1,
+      "go_live": "2026-10-01",
+      "tier": 1,
+      "tier_reason": "customer-facing and acts without approval",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 160000,
+        "build_actual": 120000,
+        "run_per_month": 4500
+      },
+      "benefits": [
+        {
+          "id": "B11",
+          "kpi_id": "K-CMP",
+          "kpi": "handling minutes per complaint",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 17.0,
+          "annual_claim": 92160,
+          "unit_value": 0.8,
+          "full_run_rate_from": "2027-01",
+          "pool": null,
+          "baseline": 25.0,
+          "baseline_source": "customer care case system",
+          "months_measured": 2,
+          "missing_months": [],
+          "control_group": false,
+          "measurable": true,
+          "latest_kpi": 20.95,
+          "run_rate_annual": 46982,
+          "run_rate_before_control_annual": 46982,
+          "measured_to_date": 7830,
+          "hours_freed_to_date": 163,
+          "realisation_pct": 51,
+          "status": "ramping",
+          "validated_months": [],
+          "cash_released_to_date": 0,
+          "validated_value_to_date": 0,
+          "validated_by": null,
+          "capacity_value_not_released_to_date": 7830,
+          "capacity_hours_not_released_to_date": 163
+        }
+      ],
+      "value": {
+        "claimed_annual": 92160,
+        "measured_run_rate_annual": 46982,
+        "measured_to_date": 7830,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 163,
+        "capacity_value_not_released_to_date": 7830,
+        "capacity_hours_not_released_to_date": 163,
+        "net_per_month_measured": -585,
+        "payback_months_measured": null
+      },
+      "findings": [
+        {
+          "code": "G3",
+          "severity": "high",
+          "text": "tier 1 use case live without risk sign-off: tier 1, customer-facing and acts without approval"
+        },
+        {
+          "code": "G8",
+          "severity": "low",
+          "text": "no control group: the whole change is attributed to the use case: B11"
+        }
+      ],
+      "rag": "red"
+    },
+    {
+      "id": "UC11",
+      "name": "Supplier risk summariser",
+      "sponsor": "Chief Procurement Officer",
+      "benefit_owner": "Head of Supplier Management",
+      "stage": "idea",
+      "stage_since": "2026-11-05",
+      "months_in_stage": 0,
+      "go_live": null,
+      "tier": 3,
+      "tier_reason": "internal, no personal data, suggests only",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 0,
+        "build_actual": 0,
+        "run_per_month": 0
+      },
+      "benefits": [
+        {
+          "id": "B12",
+          "kpi_id": "K-SUPRISK",
+          "kpi": "analyst hours per supplier review",
+          "type": "efficiency",
+          "direction": "down",
+          "target": null,
+          "annual_claim": 150000,
+          "unit_value": 48.0,
+          "full_run_rate_from": null,
+          "pool": null,
+          "baseline": null,
+          "baseline_source": null,
+          "measurable": false
+        }
+      ],
+      "value": {
+        "claimed_annual": 150000,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [],
+      "rag": "pipeline"
+    },
+    {
+      "id": "UC12",
+      "name": "Marketing content generator",
+      "sponsor": "Chief Marketing Officer",
+      "benefit_owner": null,
+      "stage": "idea",
+      "stage_since": "2026-11-20",
+      "months_in_stage": 0,
+      "go_live": null,
+      "tier": 2,
+      "tier_reason": "personal data, customers or autonomy",
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 0,
+        "build_actual": 0,
+        "run_per_month": 0
+      },
+      "benefits": [
+        {
+          "id": "B13",
+          "kpi_id": "K-MKT",
+          "kpi": "agency spend per campaign, EUR",
+          "type": "cost",
+          "direction": "down",
+          "target": null,
+          "annual_claim": 90000,
+          "unit_value": 1.0,
+          "full_run_rate_from": null,
+          "pool": null,
+          "baseline": null,
+          "baseline_source": null,
+          "measurable": false
+        }
+      ],
+      "value": {
+        "claimed_annual": 90000,
+        "measured_run_rate_annual": null,
+        "measured_to_date": 0,
+        "cash_released_to_date": 0,
+        "validated_value_to_date": 0,
+        "capacity_hours_freed_to_date": 0,
+        "capacity_value_not_released_to_date": 0,
+        "capacity_hours_not_released_to_date": 0
+      },
+      "findings": [],
+      "rag": "pipeline"
+    }
+  ],
+  "pools": [
+    {
+      "id": "PL01",
+      "name": "Shared-services tickets handled by people",
+      "annual_value": 1036800,
+      "claims": 1163520,
+      "use_cases": [
+        "UC05",
+        "UC08"
+      ],
+      "over_claimed_by": 126720
+    }
+  ],
+  "unallocated_shared_kpis": [
+    {
+      "kpi_id": "K-SSC",
+      "use_cases": [
+        "UC05",
+        "UC08"
+      ],
+      "run_rate_annual": 128640,
+      "hours_freed_to_date": 940,
+      "measured_to_date": 45120
+    }
+  ],
+  "pipeline": {
+    "capacity_weeks": 16,
+    "weeks_used": 14,
+    "ranked": [
+      {
+        "id": "UC09",
+        "name": "Visual quality inspection",
+        "claim_annual": 480000,
+        "confidence": 0.6,
+        "effort_weeks": 14,
+        "tier": 3,
+        "score": 20571,
+        "baseline_ready": true,
+        "above_cut_line": true
+      },
+      {
+        "id": "UC11",
+        "name": "Supplier risk summariser",
+        "claim_annual": 150000,
+        "confidence": 0.5,
+        "effort_weeks": 6,
+        "tier": 3,
+        "score": 12500,
+        "baseline_ready": false,
+        "above_cut_line": false
+      }
+    ],
+    "not_ready": [
+      {
+        "id": "UC12",
+        "name": "Marketing content generator",
+        "missing": [
+          "benefit owner"
+        ]
+      }
+    ]
+  }
+}

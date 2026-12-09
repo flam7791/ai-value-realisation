@@ -1,0 +1,15 @@
+[project]
+name = "avr"
+version = "0.1.0"
+description = "AI portfolio value realisation: stage gates, attributable value, a claimed-measured-validated ladder, double counting and pipeline ranking."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Flavio Mericio"}]
+dependencies = []
+
+[project.scripts]
+avr = "avr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
