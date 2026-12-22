@@ -75,6 +75,22 @@ class TestMeasurement(unittest.TestCase):
         rules["at_risk_min_pct"] = 20
         self.assertEqual(benefit(run(rules=rules), "B07")["status"], "at risk")
 
+    def test_a_near_miss_is_a_miss_and_is_not_shown_as_the_limit(self):
+        def with_claim(share):
+            port = copy.deepcopy(PORT)
+            b01 = next(b for u in port["use_cases"] for b in u["benefits"] if b["id"] == "B01")
+            b01["annual_claim"] = benefit(run(), "B01")["run_rate_annual"] / share
+            return benefit(run(port), "B01")
+        near = with_claim(0.796)
+        self.assertEqual((near["status"], near["realisation_pct"]), ("at risk", 79))
+        self.assertEqual(with_claim(0.80)["status"], "on track")
+
+    def test_payback_just_over_the_horizon_is_over(self):
+        self.assertEqual(engine.rounded(24.4, 24, at_most=True), 25)
+        self.assertEqual(engine.rounded(24.0, 24, at_most=True), 24)
+        self.assertEqual(engine.rounded(23.6, 24, at_most=True), 24)
+        self.assertEqual(engine.rounded(80.4, 80), 80)
+
     def test_ramping_is_not_judged(self):
         u = by_id(run())["UC10"]
         self.assertEqual(u["benefits"][0]["status"], "ramping")

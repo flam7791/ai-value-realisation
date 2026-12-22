@@ -87,6 +87,8 @@ The note agent is a Claude skill in [`agent/value-review/`](agent/value-review/S
 
 ## Running it in production
 
+Intended use, failure modes and human oversight are in the [system card](SYSTEM_CARD.md).
+
 Designed for production; operated as a prototype. [OPERATIONS.md](OPERATIONS.md) sets out the sample operating model: a monthly run before the portfolio board, a release gate where Finance signs off any change to unit values or thresholds, monitoring of baseline coverage, validation lag and note grounding, and a runbook for the incidents that matter: a measured figure reported as banked, a double count found after the board decided, an instruction in the data obeyed.
 
 ## Design decisions

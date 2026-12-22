@@ -15,6 +15,21 @@ from datetime import date
 from .io import FINANCIAL, STAGES
 
 
+def rounded(value: float, limit: float, digits: int = 0, at_most: bool = False):
+    """Round for display without turning a miss into a pass: against a minimum of 80, 79.6 is shown
+    as 79, not 80. Set at_most for a limit that must not be exceeded (24.4 against 24 is shown as
+    25). Equality within floating-point noise counts as equal."""
+    shown = round(value, digits) if digits else round(value)
+    if abs(value - limit) < 1e-9:
+        return round(limit, digits) if digits else round(limit)
+    step = 10 ** -digits if digits else 1
+    if not at_most and value < limit <= shown:
+        shown -= step
+    elif at_most and value > limit >= shown:
+        shown += step
+    return round(shown, digits) if digits else shown
+
+
 def ym(d: date) -> str:
     return f"{d.year}-{d.month:02d}"
 
@@ -106,7 +121,10 @@ def measure(b: dict, uc: dict, series: dict, rules: dict, as_of: date) -> dict:
     if b["type"] == "efficiency":
         out["hours_freed_to_date"] = round(sum(r["hours"] for r in monthly))
     claim = b["annual_claim"]
-    out["realisation_pct"] = round(100 * out["run_rate_annual"] / claim) if claim else None
+    exact = 100 * out["run_rate_annual"] / claim if claim else None
+    out["realisation_pct"] = None if exact is None else rounded(
+        exact, rules["on_track_min_pct"] if exact > (rules["on_track_min_pct"] + rules["at_risk_min_pct"]) / 2
+        else rules["at_risk_min_pct"])
     frf = b.get("full_run_rate_from")
     if frf and end < frf:
         out["status"] = "ramping"
@@ -194,7 +212,7 @@ def assess(portfolio: dict, series: dict, validations: list[dict], rules: dict, 
                 f.append(_finding(rules, "G6", f"{r['months_in_stage']} months, limit {rules['pilot_max_months']}"))
             c = r["costs"]
             if c.get("build_budget") and c.get("build_actual", 0) > c["build_budget"] * (1 + rules["build_overrun_max_pct"] / 100):
-                pct = round(100 * (c["build_actual"] - c["build_budget"]) / c["build_budget"])
+                pct = rounded(100 * (c["build_actual"] - c["build_budget"]) / c["build_budget"], rules["build_overrun_max_pct"], at_most=True)
                 f.append(_finding(rules, "G7", f"{pct}% over, limit {rules['build_overrun_max_pct']}%"))
         any_validated = False
         for b in uc["benefits"]:
@@ -240,7 +258,7 @@ def assess(portfolio: dict, series: dict, validations: list[dict], rules: dict, 
             r["benefits"].append(br)
         if stage == "scaled" and not any_validated:
             f.append(_finding(rules, "G4", ""))
-        _value_summary(r)
+        _value_summary(r, rules["payback_horizon_months"])
         judged = [b for b in r["benefits"] if b["type"] in FINANCIAL and b.get("status") in ("on track", "at risk", "off track")]
         if live(uc) and judged and not any(b.get("status") == "ramping" for b in r["benefits"]):
             pb, horizon = r["value"].get("payback_months_measured"), rules["payback_horizon_months"]
@@ -282,7 +300,7 @@ def assess(portfolio: dict, series: dict, validations: list[dict], rules: dict, 
             "unallocated_shared_kpis": list(unallocated.values()), "pipeline": ranking}
 
 
-def _value_summary(r: dict) -> None:
+def _value_summary(r: dict, horizon: int) -> None:
     fin = [b for b in r["benefits"] if b["type"] in FINANCIAL]
     counted = [b for b in fin if not b.get("shared_with")]
     r["value"] = {
@@ -301,13 +319,13 @@ def _value_summary(r: dict) -> None:
     if rr is not None and c.get("build_actual"):
         net = rr / 12 - c.get("run_per_month", 0)
         r["value"]["net_per_month_measured"] = round(net)
-        r["value"]["payback_months_measured"] = round(c["build_actual"] / net) if net > 0 else None
+        r["value"]["payback_months_measured"] = rounded(c["build_actual"] / net, horizon, at_most=True) if net > 0 else None
         months = {m for b in counted for m in b.get("validated_months", [])}
         if months:
             per_month = (r["value"]["cash_released_to_date"] + r["value"]["validated_value_to_date"]) / len(months)
             net_v = per_month - c.get("run_per_month", 0)
             r["value"]["validated_per_month"] = round(per_month)
-            r["value"]["payback_months_validated"] = round(c["build_actual"] / net_v) if net_v > 0 else None
+            r["value"]["payback_months_validated"] = rounded(c["build_actual"] / net_v, horizon, at_most=True) if net_v > 0 else None
 
 
 def _decisions(r: dict, rules: dict) -> list[dict]:
