@@ -1,6 +1,6 @@
 [project]
 name = "avr"
-version = "0.1.1"
+version = "0.2.0"
 description = "AI portfolio value realisation: stage gates, attributable value, a claimed-measured-validated ladder, double counting and pipeline ranking."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,6 +25,7 @@ mccabe.max-complexity = 15
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501", "E402"]
+"site/demo.py" = ["E501"]  # sentences for the page
 "evals/*" = ["E501", "C901"]
 
 [tool.mypy]

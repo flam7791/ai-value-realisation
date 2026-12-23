@@ -2,19 +2,19 @@
 
 [![checks](https://github.com/flam7791/ai-value-realisation/actions/workflows/checks.yml/badge.svg)](https://github.com/flam7791/ai-value-realisation/actions/workflows/checks.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-**What an AI portfolio is actually worth, in terms Finance will sign: each use case's claimed value, what was measured against a baseline and a control group, what Finance has validated, and which hours freed are capacity rather than cash. Stage gates, double counting and the pipeline cut line in one run; an agent drafts the portfolio board's note; the board decides.**
+**What AI is actually worth, in figures Finance will sign.**
+
+**[Try it in your browser](https://flam7791.github.io/ai-value-realisation/)**, nothing to install. Chapter 3 of 6 of the [Northwind story](https://github.com/flam7791/governed-ai-platform/tree/main/northwind): one fictional group, eight AI uses, six tools.
+
+**The problem.** A year into an AI programme the CFO asks what it has saved. The answer usually mixes business-case promises, improvements that would have happened anyway, and hours that never left a budget.
+
+[![The demo page: value claimed, measured and signed off for eight AI uses](docs/img/demo.png)](https://flam7791.github.io/ai-value-realisation/)
+
+**The result.** Claimed, measured and signed-off value are kept apart, and hours freed are never called cash. In the example, business cases promise €489,000 a year, €444,286 is measured against people who did not get the AI, and Finance has signed off €52,254 so far.
 
 > **Resumen en español.** Cuánto vale de verdad una cartera de casos de uso de IA, en cifras que Finanzas puede firmar. Separa el valor comprometido en el business case, el medido frente a una línea base (descontando lo que un grupo de control habría mejorado de todos modos) y el validado por Finanzas; las horas liberadas cuentan como capacidad, no como caja, hasta que se libera presupuesto. Detecta dos casos de uso que reclaman el mismo ahorro, aplica stage gates (responsable del beneficio, línea base, aprobación de riesgos, duración del piloto, retorno), prioriza el pipeline según la capacidad del trimestre, y un agente de Claude redacta la nota para el comité de cartera, que es quien decide.
 
-![The value ladder, use cases and board decisions for the sample portfolio](docs/img/example-output.png)
-
-*Rendered from the committed example output, synthetic data; see the [full value register](reports/example/value-register.md).*
-
-## The problem
-
-AI transformation programmes approve use cases on business cases and then report adoption. A year in, the CFO asks what the programme has saved, and the answer mixes four different things: a business-case figure nobody re-measured, a KPI that improved for reasons that had nothing to do with AI, hours freed that never left a budget, and two use cases claiming the same saving. Pilots run on because nobody set a date to decide. This MVP keeps those apart, so the board funds, fixes or stops use cases on figures that will survive Finance's review.
-
-> Independent portfolio project. Northwind Industrial is fictional and every data row is synthetic.
+> Independent project. Every organisation in it is fictional and all data is synthetic.
 
 ## What it does
 
@@ -40,6 +40,8 @@ flowchart LR
 6. **Draft the board note** with the `value-review` agent skill: value ladder, decisions with their options exactly as listed, red use cases with every high finding, the pipeline. It never calls a figure a saving unless Finance validated it, never recommends an option and never sends anything.
 
 ## Example (synthetic data)
+
+![The value ladder, use cases and board decisions for the sample portfolio](docs/img/example-output.png)
 
 Northwind Industrial, 12 use cases (8 live, 1 approved, 3 in the pipeline), as of 2026-11-30 ([value register](reports/example/value-register.md), [example board note](reports/example/note.md)):
 
@@ -110,6 +112,4 @@ More in [docs/design-decisions.md](docs/design-decisions.md).
 
 ## Author
 
-Built by Flavio ([@flam7791](https://github.com/flam7791)), who runs AI transformation in regulated organisations, from use-case discovery to value that shows in the KPIs; a Six Sigma Black Belt and Certified Data Management Professional, earlier a portfolio manager in investment funds.
-
-MIT licence.
+Built by Flavio ([@flam7791](https://github.com/flam7791)). MIT licence.

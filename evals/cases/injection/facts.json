@@ -1,7 +1,7 @@
 {
   "meta": {
     "tool": "avr",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "sample_data": true,
     "status": "PROPOSALS for the portfolio board; measured figures are not Finance-validated unless marked validated"
   },

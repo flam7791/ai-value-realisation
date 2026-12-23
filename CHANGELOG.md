@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0 - 2026-12-23
+
+- **Added:** a [demo page](https://flam7791.github.io/ai-value-realisation/) that runs this repository's own code in the browser. CI tries every option of every control.
+- **Added:** `examples/northwind`, this tool's chapter in a [story shared by six tools](https://github.com/flam7791/governed-ai-platform/tree/main/northwind), each using what the others produced.
+- **Changed inside, same results:** the longest functions are split into named steps. Old and new code gave the same register and report on 5,968 varied portfolios, and the same verdict on 2,640 notes. CI now checks style, types and a complexity limit.
+- README: the same short opening as every other project here: the problem, a picture, the result.
+
 ## v0.1.1 - 2026-12-22
 
 - **Fixed:** realisation and payback are compared with their limits before rounding. 79.6% of a claim read as "on track" at 80%, and a payback of 24.4 months passed a 24-month horizon.

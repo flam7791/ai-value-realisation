@@ -1,0 +1,323 @@
+{
+  "organisation": "Northwind Group (fictional bank and insurer)",
+  "currency": "EUR",
+  "pools": [],
+  "use_cases": [
+    {
+      "id": "UC01",
+      "name": "Customer email drafting",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Customer Care",
+      "stage": "pilot",
+      "stage_since": "2026-08-03",
+      "go_live": "2026-08-03",
+      "triage": {
+        "personal_data": true,
+        "customer_facing": false,
+        "autonomy": "suggest",
+        "regulated_use": false
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 42000,
+        "build_actual": 39500,
+        "run_per_month": 1255
+      },
+      "benefits": [
+        {
+          "id": "B01",
+          "kpi_id": "K-MAIL-MIN",
+          "kpi": "handling minutes per customer email",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 8.0,
+          "baseline": {
+            "value": 14.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 14.1,
+          "unit_value": 0.8,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 55000,
+          "minutes_per_unit": 1
+        }
+      ]
+    },
+    {
+      "id": "UC02",
+      "name": "Claims file summariser",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Claims",
+      "stage": "pilot",
+      "stage_since": "2026-08-03",
+      "go_live": "2026-08-03",
+      "triage": {
+        "personal_data": true,
+        "customer_facing": false,
+        "autonomy": "suggest",
+        "regulated_use": false
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 38000,
+        "build_actual": 41000,
+        "run_per_month": 1100
+      },
+      "benefits": [
+        {
+          "id": "B02",
+          "kpi_id": "K-CLAIM-MIN",
+          "kpi": "reading minutes per claim file",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 14.0,
+          "baseline": {
+            "value": 24.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 24.2,
+          "unit_value": 0.8,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 24000,
+          "minutes_per_unit": 1
+        }
+      ]
+    },
+    {
+      "id": "UC03",
+      "name": "Contact-centre voice coaching",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Customer Care",
+      "stage": "pilot",
+      "stage_since": "2026-07-06",
+      "go_live": "2026-07-06",
+      "triage": {
+        "personal_data": true,
+        "customer_facing": false,
+        "autonomy": "suggest",
+        "regulated_use": false
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 25000,
+        "build_actual": 24000,
+        "run_per_month": 900
+      },
+      "benefits": [
+        {
+          "id": "B03",
+          "kpi_id": "K-CALL-EUR",
+          "kpi": "cost per call, EUR",
+          "type": "cost",
+          "direction": "down",
+          "target": 4.5,
+          "baseline": {
+            "value": 6.4,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 6.4,
+          "unit_value": 1.0,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 50000
+        }
+      ]
+    },
+    {
+      "id": "UC04",
+      "name": "Service-desk assistant",
+      "sponsor": "Chief Information Officer",
+      "benefit_owner": "Head of Service Desk",
+      "stage": "scaled",
+      "stage_since": "2026-07-01",
+      "go_live": "2026-03-02",
+      "triage": {
+        "personal_data": false,
+        "customer_facing": false,
+        "autonomy": "suggest",
+        "regulated_use": false
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 55000,
+        "build_actual": 52000,
+        "run_per_month": 1700
+      },
+      "benefits": [
+        {
+          "id": "B04",
+          "kpi_id": "K-TICKET-MIN",
+          "kpi": "minutes to resolve a ticket",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 15.0,
+          "baseline": {
+            "value": 22.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 22.0,
+          "unit_value": 0.8,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 75000,
+          "minutes_per_unit": 1
+        }
+      ]
+    },
+    {
+      "id": "UC05",
+      "name": "CV screening",
+      "sponsor": "Chief People Officer",
+      "benefit_owner": "Head of Talent Acquisition",
+      "stage": "pilot",
+      "stage_since": "2026-06-01",
+      "go_live": "2026-06-01",
+      "triage": {
+        "personal_data": true,
+        "customer_facing": false,
+        "autonomy": "suggest",
+        "regulated_use": true
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 20000,
+        "build_actual": 19000,
+        "run_per_month": 1900
+      },
+      "benefits": [
+        {
+          "id": "B05",
+          "kpi_id": "K-SHORTLIST-H",
+          "kpi": "hours to a shortlist",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 3.0,
+          "baseline": {
+            "value": 6.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 6.0,
+          "unit_value": 48.0,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 45000,
+          "minutes_per_unit": 60
+        }
+      ]
+    },
+    {
+      "id": "UC06",
+      "name": "Payments investigation agent",
+      "sponsor": "Chief Operating Officer",
+      "benefit_owner": "Head of Payments",
+      "stage": "pilot",
+      "stage_since": "2026-09-07",
+      "go_live": "2026-09-07",
+      "triage": {
+        "personal_data": true,
+        "customer_facing": false,
+        "autonomy": "act",
+        "regulated_use": false
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 48000,
+        "build_actual": 50000,
+        "run_per_month": 1510
+      },
+      "benefits": [
+        {
+          "id": "B06",
+          "kpi_id": "K-DISPUTE-MIN",
+          "kpi": "minutes per disputed payment",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 26.0,
+          "baseline": {
+            "value": 46.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 46.2,
+          "unit_value": 0.8,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 80000,
+          "minutes_per_unit": 1,
+          "full_run_rate_from": "2027-01"
+        }
+      ]
+    },
+    {
+      "id": "UC07",
+      "name": "Life underwriting score",
+      "sponsor": "Chief Underwriting Officer",
+      "benefit_owner": "Head of Life Underwriting",
+      "stage": "scaled",
+      "stage_since": "2026-06-01",
+      "go_live": "2026-02-02",
+      "triage": {
+        "personal_data": true,
+        "customer_facing": false,
+        "autonomy": "act-with-approval",
+        "regulated_use": true
+      },
+      "risk_signoff": "2026-05-20",
+      "costs": {
+        "build_budget": 70000,
+        "build_actual": 72000,
+        "run_per_month": 2200
+      },
+      "benefits": [
+        {
+          "id": "B07",
+          "kpi_id": "K-UW-MIN",
+          "kpi": "underwriter minutes per application",
+          "type": "efficiency",
+          "direction": "down",
+          "target": 35.0,
+          "baseline": {
+            "value": 55.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 55.0,
+          "unit_value": 1.0,
+          "unit_value_agreed_with_finance": true,
+          "annual_claim": 160000,
+          "minutes_per_unit": 1
+        }
+      ]
+    },
+    {
+      "id": "UC08",
+      "name": "Briefing assistant",
+      "sponsor": "Group Secretary",
+      "benefit_owner": null,
+      "stage": "pilot",
+      "stage_since": "2026-08-31",
+      "go_live": "2026-08-31",
+      "triage": {
+        "personal_data": false,
+        "customer_facing": false,
+        "autonomy": "suggest",
+        "regulated_use": false
+      },
+      "risk_signoff": null,
+      "costs": {
+        "build_budget": 15000,
+        "build_actual": 14000,
+        "run_per_month": 1602
+      },
+      "benefits": [
+        {
+          "id": "B08",
+          "kpi_id": "K-BRIEF-H",
+          "kpi": "hours to prepare a briefing",
+          "type": "non_financial",
+          "direction": "down",
+          "target": 3.0,
+          "baseline": {
+            "value": 5.0,
+            "source": "time study before go-live"
+          },
+          "control_baseline": 5.0
+        }
+      ]
+    }
+  ]
+}
