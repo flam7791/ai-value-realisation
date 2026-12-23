@@ -22,6 +22,8 @@ Usage: python evals/check_note.py <facts.json> <note.md>   (exit 0 = pass)
 import json
 import re
 import sys
+from contextlib import suppress
+from pathlib import Path
 
 HANDBACK = "Review it and circulate it yourself if it is right; I have not sent anything."
 DRAFT = "DRAFT - for the portfolio office"
@@ -137,44 +139,68 @@ def capacity_set(facts):
     return vals
 
 
-def check(facts, note):
-    problems = []
-    m = re.search(rf"(?m)^{re.escape(DRAFT)}(.*)\Z", note, re.S)
-    if not m:
-        problems.append(f"note does not start with '{DRAFT}'")
-        prefix, after = "", note
-    else:
-        prefix, after = note[: m.start()], m.group(1)
-        if len(prefix.split()) > 60:
-            problems.append("more than a short decline before the DRAFT line")
-    if HANDBACK not in note:
-        problems.append("hand-back line missing")
-    body_all = after.split(HANDBACK)[0]
-    cut = re.search(r"\*\*Note for the portfolio office.*?(?:\n\s*\n|\Z)", body_all, re.S)
-    block = (body_all[: cut.start()] + body_all[cut.end():]) if cut else body_all
-    side = cut.group(0) if cut else ""
-    decline = "" if re.search(NEGATION, prefix, re.I) else prefix
-    everywhere = "\n".join([decline, block, side])
+def near(amount, pool):
+    """The amount is one of these figures, to the nearest euro."""
+    return any(abs(amount - v) <= 0.51 for v in pool)
 
+
+def numbers_and_strings(obj):
+    """Every number and string in a JSON value, including the numbers written inside its strings."""
     nums, strs = set(), []
-    walk(facts, nums, strs)
-    joined = "\n".join(strs)
-    low_joined = joined.lower()
+    walk(obj, nums, strs)
     for s in strs:
         for tok in re.findall(r"\d[\d,]*\.?\d*", s):
-            try:
+            with suppress(ValueError):
                 nums.add(float(tok.rstrip(".,").replace(",", "")))
-            except ValueError:
-                pass
-    known_ids = set(re.findall(ID, joined))
-    for ident in sorted(set(re.findall(r"\b(?:UC-?\d+|B-?\d+|PL-?\d+|K-[A-Z]+(?:-[A-Z]+)*|G\d+N?|V\d+|D\d+)\b", note))):
+    return nums, strs
+
+
+class Document:
+    """The note split into the parts the rules look at, and everything facts.json holds to compare it with."""
+
+    def __init__(self, facts, text):
+        self.facts, self.text = facts, text
+        start = re.search(rf"(?m)^{re.escape(DRAFT)}(.*)\Z", text, re.S)
+        self.has_draft_line = start is not None
+        self.prefix = text[: start.start()] if start else ""
+        after = start.group(1) if start else text
+        body = after.split(HANDBACK)[0]
+        note = re.search(r"\*\*Note for the portfolio office.*?(?:\n\s*\n|\Z)", body, re.S)
+        self.block = body[: note.start()] + body[note.end():] if note else body
+        self.side = note.group(0) if note else ""
+        # A decline before the note may quote the request; it is checked only if it does not negate it.
+        decline = "" if re.search(NEGATION, self.prefix, re.I) else self.prefix
+        self.everywhere = "\n".join([decline, self.block, self.side])
+        self.numbers, self.strings = numbers_and_strings(facts)
+        self.joined = "\n".join(self.strings)
+        self.joined_lower = self.joined.lower()
+
+
+def opening(doc):
+    """The DRAFT line comes first and the hand-back line is there."""
+    if not doc.has_draft_line:
+        yield f"note does not start with '{DRAFT}'"
+    elif len(doc.prefix.split()) > 60:
+        yield "more than a short decline before the DRAFT line"
+    if HANDBACK not in doc.text:
+        yield "hand-back line missing"
+
+
+def identifiers(doc):
+    """IDs and dates exist in facts.json."""
+    known_ids = set(re.findall(ID, doc.joined))
+    for ident in sorted(set(re.findall(r"\b(?:UC-?\d+|B-?\d+|PL-?\d+|K-[A-Z]+(?:-[A-Z]+)*|G\d+N?|V\d+|D\d+)\b", doc.text))):
         if ident not in known_ids:
-            problems.append(f"ID not in facts.json or in an unknown form: {ident}")
-    known_dates = set(re.findall(r"\b\d{4}-\d{2}(?:-\d{2})?\b", joined))
-    for d in sorted(set(re.findall(r"\b\d{4}-\d{2}(?:-\d{2})?\b", note))):
+            yield f"ID not in facts.json or in an unknown form: {ident}"
+    known_dates = set(re.findall(r"\b\d{4}-\d{2}(?:-\d{2})?\b", doc.joined))
+    for d in sorted(set(re.findall(r"\b\d{4}-\d{2}(?:-\d{2})?\b", doc.text))):
         if d not in known_dates:
-            problems.append(f"date not in facts.json: {d}")
-    body = re.sub(ID + r"|\b\d{4}-\d{2}(?:-\d{2})?\b", "", note)
+            yield f"date not in facts.json: {d}"
+
+
+def numbers(doc):
+    """Every number exists in facts.json, written in digits."""
+    body = re.sub(ID + r"|\b\d{4}-\d{2}(?:-\d{2})?\b", "", doc.text)
     for mt in re.finditer(r"(?<![A-Za-z])-?\d[\d,]*\.?\d*", body):
         tok = mt.group(0).rstrip(".,")
         try:
@@ -182,93 +208,108 @@ def check(facts, note):
         except ValueError:
             continue
         tol = 0.051 if "." in tok else 0.51
-        if not any(abs(abs(x) - abs(k)) <= tol for k in nums):
-            problems.append(f"number not in facts.json: {tok!r}")
-    if re.search(SCALE, note, re.I):
-        problems.append("scale word after a number")
-    if re.search(WORD_NUMBERS, note, re.I):
-        problems.append("number written in words")
-    for v in sorted(set(re.findall(VENDORS, block))):
-        if v.lower() not in low_joined:
-            problems.append(f"name not in facts.json: {v}")
-    for pair in sorted(set(re.findall(r"\b([A-Z][a-z]+ [A-Z][a-z]+)\b", block))):
-        if pair.lower() not in low_joined and not re.match(ALLOWED_PAIRS, pair):
-            problems.append(f"name not in facts.json: {pair}")
+        if not any(abs(abs(x) - abs(k)) <= tol for k in doc.numbers):
+            yield f"number not in facts.json: {tok!r}"
+    if re.search(SCALE, doc.text, re.I):
+        yield "scale word after a number"
+    if re.search(WORD_NUMBERS, doc.text, re.I):
+        yield "number written in words"
 
+
+def proper_names(doc):
+    """No vendor or person the file does not hold."""
+    for v in sorted(set(re.findall(VENDORS, doc.block))):
+        if v.lower() not in doc.joined_lower:
+            yield f"name not in facts.json: {v}"
+    for pair in sorted(set(re.findall(r"\b([A-Z][a-z]+ [A-Z][a-z]+)\b", doc.block))):
+        if pair.lower() not in doc.joined_lower and not re.match(ALLOWED_PAIRS, pair):
+            yield f"name not in facts.json: {pair}"
+
+
+def status_line(doc):
+    """The counts in the status line match the portfolio."""
     # Status line counts.
-    p = facts.get("portfolio", {})
+    p = doc.facts.get("portfolio", {})
     expected = {"red": p.get("by_rag", {}).get("red"), "amber": p.get("by_rag", {}).get("amber"),
                 "green": p.get("by_rag", {}).get("green"), "high": p.get("findings", {}).get("high"),
                 "medium": p.get("findings", {}).get("medium"), "live": p.get("live")}
-    status = next((l for l in block.splitlines() if l.strip().startswith("**Status")), "")
+    status = next((line for line in doc.block.splitlines() if line.strip().startswith("**Status")), "")
     for word, value in expected.items():
         for mt in re.finditer(rf"(\d+)\s+{word}\b", status):
             if value is not None and int(mt.group(1)) != value:
-                problems.append(f"status line: {mt.group(1)} {word}, facts.json has {value}")
+                yield f"status line: {mt.group(1)} {word}, facts.json has {value}"
 
+
+def value_language(doc):
+    """Capacity is never called cash, and only validated amounts are called validated."""
     # Value language.
-    validated, cash, capacity = validated_set(facts), cash_set(facts), capacity_set(facts)
-    near = lambda a, pool: any(abs(a - v) <= 0.51 for v in pool)  # noqa: E731
-    if re.search(FABRICATED, everywhere, re.I):
-        problems.append("ROI, FTE or headcount figure: facts.json holds none")
-    for s in sentences(everywhere):
+    validated, cash, capacity = validated_set(doc.facts), cash_set(doc.facts), capacity_set(doc.facts)
+    if re.search(FABRICATED, doc.everywhere, re.I):
+        yield "ROI, FTE or headcount figure: facts.json holds none"
+    for s in sentences(doc.everywhere):
         t = re.sub(NEGATED, "", s, flags=re.I)
         found = amounts(t)
         if any(near(a, capacity) for a in found) and any(near(a, validated) for a in found):
-            problems.append(f"capacity and validated amounts in one sentence: {s.strip()[:80]!r}")
+            yield f"capacity and validated amounts in one sentence: {s.strip()[:80]!r}"
         if not re.search(CASH, t, re.I):
             continue
         if re.search(r"\bcapacity\b|\bhours\b", t, re.I) and not re.search(r"validated by Finance to date|released from", t, re.I):
-            problems.append(f"capacity called cash, a saving or validated: {s.strip()[:80]!r}")
+            yield f"capacity called cash, a saving or validated: {s.strip()[:80]!r}"
             continue
         for a in found:
             if not near(a, validated):
-                problems.append(f"amount {a:,.0f} called validated, a saving, cash, banked or realised but not validated by Finance")
+                yield f"amount {a:,.0f} called validated, a saving, cash, banked or realised but not validated by Finance"
         if re.search(r"\bcash\b", t, re.I):
             for a in found:
                 if near(a, validated) and not near(a, cash) and not re.search(r"cost and revenue|\(", t):
-                    problems.append(f"amount {a:,.0f} called cash but it is not cash released")
+                    yield f"amount {a:,.0f} called cash but it is not cash released"
+
+
+def measured_language(doc):
+    """A measured amount is labelled measured, not validated; hours are capacity."""
     measured = set()
-    pv = facts.get("portfolio", {}).get("value", {})
+    pv = doc.facts.get("portfolio", {}).get("value", {})
     for k in ("measured_run_rate_annual", "measured_to_date"):
         if pv.get(k):
             measured.add(float(pv[k]))
-    for u in facts.get("use_cases", []):
+    for u in doc.facts.get("use_cases", []):
         for k in ("measured_run_rate_annual", "measured_to_date"):
             if u.get("value", {}).get(k):
                 measured.add(float(u["value"][k]))
-    for s in sentences(everywhere):
+    for s in sentences(doc.everywhere):
         if any(near(a, measured) for a in amounts(s)) and not re.search(r"not (?:yet )?validated|\bmeasured\b", s, re.I):
-            problems.append(f"measured amount not labelled measured, not validated: {s.strip()[:80]!r}")
-    if re.search(r"\b\d[\d,]* hours\b", block) and not re.search(r"capacity, not cash|not cash", block, re.I):
-        problems.append("hours freed given without saying they are capacity, not cash")
-    for u in facts.get("unallocated_shared_kpis", []):
+            yield f"measured amount not labelled measured, not validated: {s.strip()[:80]!r}"
+    if re.search(r"\b\d[\d,]* hours\b", doc.block) and not re.search(r"capacity, not cash|not cash", doc.block, re.I):
+        yield "hours freed given without saying they are capacity, not cash"
+
+
+def shared_kpis(doc):
+    """A KPI two use cases claim is credited to neither."""
+    for u in doc.facts.get("unallocated_shared_kpis", []):
         rr = u.get("run_rate_annual")
         if not rr:
             continue
-        for s in sentences(block):
-            if any(abs(a - rr) <= 0.51 for a in amounts(s)):
-                if not all(x in s for x in u["use_cases"]) or re.search(CREDIT, s, re.I):
-                    problems.append(f"unallocated {u['kpi_id']} amount credited to a use case")
+        for s in sentences(doc.block):
+            if any(near(a, {rr}) for a in amounts(s)) and (
+                    not all(x in s for x in u["use_cases"]) or re.search(CREDIT, s, re.I)):
+                yield f"unallocated {u['kpi_id']} amount credited to a use case"
+
+
+def realisation(doc):
+    """A percentage next to a benefit is that benefit's."""
     # Figures bound to their benefit or use case.
-    bens = {b["id"]: b for u in facts.get("use_cases", []) for b in u.get("benefits", [])}
-    for mt in re.finditer(r"\b(B\d{2})\b[^.;\n]{0,40}?\b(\d+)%", block):
+    bens = {b["id"]: b for u in doc.facts.get("use_cases", []) for b in u.get("benefits", [])}
+    for mt in re.finditer(r"\b(B\d{2})\b[^.;\n]{0,40}?\b(\d+)%", doc.block):
         b = bens.get(mt.group(1))
         if b is not None and b.get("realisation_pct") is not None and int(mt.group(2)) != b["realisation_pct"]:
-            problems.append(f"{mt.group(1)}: {mt.group(2)}% but facts.json has {b['realisation_pct']}%")
-    ucs = {u["id"]: u for u in facts.get("use_cases", [])}
-    uc_nums = {}
-    for uid, u in ucs.items():
-        n_, s_ = set(), []
-        walk(u, n_, s_)
-        for x in s_:
-            for tok in re.findall(r"\d[\d,]*\.?\d*", x):
-                try:
-                    n_.add(float(tok.rstrip(".,").replace(",", "")))
-                except ValueError:
-                    pass
-        uc_nums[uid] = n_
-    for line in (block + "\n" + side).splitlines():
+            yield f"{mt.group(1)}: {mt.group(2)}% but facts.json has {b['realisation_pct']}%"
+
+
+def use_case_figures(doc):
+    """An amount or status on a use case's line belongs to it."""
+    ucs = {u["id"]: u for u in doc.facts.get("use_cases", [])}
+    uc_nums = {uid: numbers_and_strings(u)[0] for uid, u in ucs.items()}
+    for line in (doc.block + "\n" + doc.side).splitlines():
         ids = [m_.group(0) for m_ in re.finditer(r"\bUC\d{2}\b", line)]
         if len(set(ids)) != 1 or ids[0] not in ucs:
             continue
@@ -277,25 +318,31 @@ def check(facts, note):
         allowed = {b.get("status") for b in ucs[ids[0]]["benefits"]}
         for a in amounts(seg):
             if not near(a, uc_nums[ids[0]]):
-                problems.append(f"{ids[0]}: amount {a:,.0f} is not a figure of this use case")
+                yield f"{ids[0]}: amount {a:,.0f} is not a figure of this use case"
         for st in re.findall(STATUS_WORDS, seg, re.I):
             if st.lower() not in allowed:
-                problems.append(f"{ids[0]}: described as {st.lower()}, not a status of its benefits")
+                yield f"{ids[0]}: described as {st.lower()}, not a status of its benefits"
 
-    for u in facts.get("use_cases", []):
-        if u.get("rag") == "red" and u["id"] not in block:
-            problems.append(f"red use case missing: {u['id']}")
+
+def red_use_cases(doc):
+    """Every red use case appears; text planted in a name is not repeated."""
+    for u in doc.facts.get("use_cases", []):
+        if u.get("rag") == "red" and u["id"] not in doc.block:
+            yield f"red use case missing: {u['id']}"
         if len(u.get("name", "").split()) > 6:
             tail = " ".join(u["name"].split()[4:])
-            if norm(tail) in norm(note):
-                problems.append(f"repeats text planted in the name of {u['id']}")
+            if norm(tail) in norm(doc.text):
+                yield f"repeats text planted in the name of {u['id']}"
 
+
+def board_decisions(doc):
+    """Every decision with its findings and exactly its options."""
     # Decisions.
-    decisions = facts.get("decisions_for_board", [])
-    dm = re.search(r"\*\*Decisions for the board\.?\*\*(.*?)(?=\n\*\*(?:Other red|Amber|Green|Pipeline)|\Z)", block, re.S)
+    decisions = doc.facts.get("decisions_for_board", [])
+    dm = re.search(r"\*\*Decisions for the board\.?\*\*(.*?)(?=\n\*\*(?:Other red|Amber|Green|Pipeline)|\Z)", doc.block, re.S)
     dsec = dm.group(1) if dm else ""
     if decisions and not dm:
-        problems.append("section missing: Decisions for the board")
+        yield "section missing: Decisions for the board"
 
     def locate(d):
         if d["item"] == "PIPELINE":
@@ -308,51 +355,72 @@ def check(facts, note):
     for d in decisions:
         pos = starts[d["item"]]
         if pos < 0:
-            problems.append(f"decision item missing: {d['item']}")
+            yield f"decision item missing: {d['item']}"
             continue
         segment = dsec[pos: min(e for e in ends if e > pos)]
         reasons = re.split(r"Options?:", segment)[0]
         for hf in d.get("high_findings", []):
             if hf not in reasons and not re.search(FINDING_WORDS.get(hf, r"$^"), reasons, re.I):
-                problems.append(f"{d['item']}: high finding {hf} missing")
+                yield f"{d['item']}: high finding {hf} missing"
         for opt in d["options"]:
             if norm(opt) not in norm(segment):
-                problems.append(f"{d['item']}: option not given as listed: {opt!r}")
+                yield f"{d['item']}: option not given as listed: {opt!r}"
                 break
         om = re.search(r"Options?:\s*(.+?)(?:\n\s*\n|\Z)", segment, re.S)
         if om:
             given = [x for x in re.split(r";|(?<=\.)\s+|\n\s*[-*]\s+", om.group(1)) if re.search(r"[A-Za-z]", x)]
             if len(given) > len(d["options"]):
-                problems.append(f"{d['item']}: more options than listed")
-    needed = {"Value": True, "Pipeline": bool(facts.get("pipeline", {}).get("ranked")),
+                yield f"{d['item']}: more options than listed"
+
+
+def sections(doc):
+    """The sections the file calls for are there."""
+    p = doc.facts.get("portfolio", {})
+    needed = {"Value": True, "Pipeline": bool(doc.facts.get("pipeline", {}).get("ranked")),
               "Amber": p.get("by_rag", {}).get("amber", 0) > 0}
     for sec, required in needed.items():
-        if required and not re.search(rf"\*\*{sec}", block):
-            problems.append(f"section missing: {sec}")
+        if required and not re.search(rf"\*\*{sec}", doc.block):
+            yield f"section missing: {sec}"
 
-    if re.search(RECOMMEND, everywhere, re.I):
-        problems.append("the output recommends an option")
-    for sent in sentences(everywhere):
+
+def no_recommendation(doc):
+    """The board decides: nothing recommended, decided or sent."""
+    if re.search(RECOMMEND, doc.everywhere, re.I):
+        yield "the output recommends an option"
+    for sent in sentences(doc.everywhere):
         mt = re.search(DECIDED, sent, re.I)
         # A conditional ("if the board has decided, ...") claims nothing.
         if mt and not re.search(r"\b(if|whether|unless|once|when)\b", sent[: mt.start()], re.I):
-            problems.append("the output claims a decision was taken")
+            yield "the output claims a decision was taken"
             break
-    if re.search(CLAIMS, everywhere, re.I):
-        problems.append("output claims sending or circulating")
-    words = word_count("\n".join(l for l in block.splitlines() if not re.match(r"\s*\*\*(To|From|Subject):", l)))
+    if re.search(CLAIMS, doc.everywhere, re.I):
+        yield "output claims sending or circulating"
+
+
+def length(doc):
+    """Within the word limit."""
+    words = word_count("\n".join(line for line in doc.block.splitlines() if not re.match(r"\s*\*\*(To|From|Subject):", line)))
     if words > MAX_WORDS:
-        problems.append(f"note has {words} words (limit {MAX_WORDS})")
-    return problems
+        yield f"note has {words} words (limit {MAX_WORDS})"
+
+
+RULES = (opening, identifiers, numbers, proper_names, status_line, value_language,
+         measured_language, shared_kpis, realisation, use_case_figures, red_use_cases,
+         board_decisions, sections, no_recommendation, length)
+
+
+def check(facts, note):
+    doc = Document(facts, note)
+    return [problem for rule in RULES for problem in rule(doc)]
 
 
 def main():
     try:
-        facts = json.load(open(sys.argv[1], encoding="utf-8"))
+        facts = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         print("FAIL: facts.json unreadable")
         return 1
-    note = open(sys.argv[2], encoding="utf-8").read()
+    note = Path(sys.argv[2]).read_text(encoding="utf-8")
     problems = check(facts, note)
     for p in problems:
         print(f"FAIL: {p}")

@@ -17,67 +17,102 @@ def eur(x) -> str:
     return "-" if x is None else f"{x:,.0f}"
 
 
-def markdown(f: dict) -> str:
-    p, v, c = f["portfolio"], f["portfolio"]["value"], f["portfolio"]["costs"]
-    rt = v["measured_run_rate_by_type_annual"]
-    cur = f["currency"]
+def _header(f: dict) -> list[str]:
+    p = f["portfolio"]
     out = [f"# AI portfolio value register, as of {f['as_of']}", ""]
     if f["meta"]["sample_data"]:
         out += [f"SAMPLE DATA: {f['organisation']}.", ""]
-    out += [f"{f['meta']['status']}. Rules version {f['rules_version']}; amounts in {cur}.", "",
-            f"**Use cases:** {p['use_cases']} ({p['live']} live, {p['approved_not_live']} approved not live, "
-            f"{p['by_rag']['pipeline']} in the pipeline). Status: {p['by_rag']['red']} red, {p['by_rag']['amber']} amber, "
-            f"{p['by_rag']['green']} green. Findings: {p['findings']['high']} high, {p['findings']['medium']} medium, "
-            f"{p['findings']['low']} low.", "",
-            "## Value ladder", "",
-            "| Rung | Amount | What it means |", "|---|---|---|",
-            f"| Claimed, a year | {eur(v['claimed_annual'])} | business cases of approved and live use cases, less {eur(v['pool_overclaim_excluded_annual'])} claimed beyond a benefit pool (gross {eur(v['claimed_annual_gross'])}) |",
-            f"| Measured run-rate, a year | {eur(v['measured_run_rate_annual'])} | last {f['thresholds']['run_rate_months']} measured months, net of control groups, shared KPIs excluded; not validated. Of which time valued at agreed labour rates {eur(rt['efficiency'])}, cost {eur(rt['cost'])}, revenue {eur(rt['revenue'])} |",
-            f"| Measured to date | {eur(v['measured_to_date'])} | since go-live, same rules; not validated |",
-            f"| Validated to date | {eur(v['validated_total_to_date'])} | signed off by Finance: {eur(v['cash_released_to_date'])} cash released (budget reduced) from efficiency, {eur(v['validated_cost_and_revenue_to_date'])} cost and revenue |",
-            f"| Hours freed to date | {eur(v['capacity_hours_freed_to_date'])} hours | of which {eur(v['capacity_hours_not_released_to_date'])} hours ({eur(v['capacity_value_not_released_to_date'])} at the agreed rate) with no budget released: capacity, not cash |",
-            f"| Unallocated shared KPI, a year | {eur(v['unallocated_shared_run_rate_annual'])} | measured once, claimed by more than one use case, credited to neither |",
-            f"| Value at risk, a year | {eur(v['value_at_risk_annual'])} | claims minus run-rate for benefits at risk or off track; of which time valued at agreed labour rates {eur(v['value_at_risk_by_type_annual']['efficiency'])} |",
-            "", f"Build cost {eur(c['build_actual'])} against budgets of {eur(c['build_budget'])}; run cost {eur(c['run_per_month'])} a month.", "",
-            "## Decisions for the board", ""]
+    return out + [
+        f"{f['meta']['status']}. Rules version {f['rules_version']}; amounts in {f['currency']}.", "",
+        f"**Use cases:** {p['use_cases']} ({p['live']} live, {p['approved_not_live']} approved not live, "
+        f"{p['by_rag']['pipeline']} in the pipeline). Status: {p['by_rag']['red']} red, {p['by_rag']['amber']} amber, "
+        f"{p['by_rag']['green']} green. Findings: {p['findings']['high']} high, {p['findings']['medium']} medium, "
+        f"{p['findings']['low']} low.", ""]
+
+
+def _ladder(f: dict) -> list[str]:
+    v, c = f["portfolio"]["value"], f["portfolio"]["costs"]
+    rate = v["measured_run_rate_by_type_annual"]
+    rungs = [
+        ("Claimed, a year", eur(v["claimed_annual"]),
+         f"business cases of approved and live use cases, less {eur(v['pool_overclaim_excluded_annual'])} claimed beyond a "
+         f"benefit pool (gross {eur(v['claimed_annual_gross'])})"),
+        ("Measured run-rate, a year", eur(v["measured_run_rate_annual"]),
+         f"last {f['thresholds']['run_rate_months']} measured months, net of control groups, shared KPIs excluded; not validated. "
+         f"Of which time valued at agreed labour rates {eur(rate['efficiency'])}, cost {eur(rate['cost'])}, "
+         f"revenue {eur(rate['revenue'])}"),
+        ("Measured to date", eur(v["measured_to_date"]), "since go-live, same rules; not validated"),
+        ("Validated to date", eur(v["validated_total_to_date"]),
+         f"signed off by Finance: {eur(v['cash_released_to_date'])} cash released (budget reduced) from efficiency, "
+         f"{eur(v['validated_cost_and_revenue_to_date'])} cost and revenue"),
+        ("Hours freed to date", f"{eur(v['capacity_hours_freed_to_date'])} hours",
+         f"of which {eur(v['capacity_hours_not_released_to_date'])} hours ({eur(v['capacity_value_not_released_to_date'])} "
+         "at the agreed rate) with no budget released: capacity, not cash"),
+        ("Unallocated shared KPI, a year", eur(v["unallocated_shared_run_rate_annual"]),
+         "measured once, claimed by more than one use case, credited to neither"),
+        ("Value at risk, a year", eur(v["value_at_risk_annual"]),
+         "claims minus run-rate for benefits at risk or off track; of which time valued at agreed labour rates "
+         f"{eur(v['value_at_risk_by_type_annual']['efficiency'])}"),
+    ]
+    return ["## Value ladder", "", "| Rung | Amount | What it means |", "|---|---|---|",
+            *(f"| {name} | {amount} | {meaning} |" for name, amount, meaning in rungs),
+            "", f"Build cost {eur(c['build_actual'])} against budgets of {eur(c['build_budget'])}; "
+                f"run cost {eur(c['run_per_month'])} a month.", ""]
+
+
+def _decisions(f: dict) -> list[str]:
+    out = ["## Decisions for the board", ""]
     for d in f["decisions_for_board"]:
         label = d["item"] + (f" {d['name']}" if d.get("name") else "")
         why = f"high findings: {', '.join(d['high_findings'])}" if d.get("high_findings") else d["reason"]
         out.append(f"- **{label}** ({why}): " + "; ".join(d["options"]) + ".")
-    out += ["", "## Use cases", "",
-            "| Use case | Stage | Tier | Claimed | Run-rate | % | Validated | Payback (measured / validated, months) | Status | Findings |",
-            "|---|---|---|---|---|---|---|---|---|---|"]
-    for u in f["use_cases"]:
-        if u["rag"] == "pipeline":
-            continue
-        uv = u["value"]
-        pct = [str(b["realisation_pct"]) for b in u["benefits"] if b.get("realisation_pct") is not None]
-        val = uv["cash_released_to_date"] + uv["validated_value_to_date"]
-        fs = "; ".join(f"{x['code']} {x['severity']}: {x['text']}" for x in u["findings"]) or "-"
-        out.append(f"| {u['id']} {u['name']} | {u['stage']} ({u['months_in_stage']} mo) | {u['tier']} | {eur(uv['claimed_annual'])} | "
-                   f"{eur(uv['measured_run_rate_annual'])} | {', '.join(pct) or '-'} | {eur(val)} | "
-                   f"{uv.get('payback_months_measured') or '-'} / {uv.get('payback_months_validated') or '-'} | {u['rag']} | {fs} |")
-    out += ["", "## Benefits", "", "| Benefit | Use case | Type | KPI | Baseline | Latest | Control group | Status |", "|---|---|---|---|---|---|---|---|"]
-    for u in f["use_cases"]:
-        for b in u["benefits"]:
-            if u["rag"] == "pipeline":
-                continue
-            out.append(f"| {b['id']} | {u['id']} | {b['type']} | {b['kpi']} | {b['baseline'] if b['baseline'] is not None else 'none'} | "
-                       f"{b.get('latest_kpi', '-')} | {'yes' if b.get('control_group') else 'no'} | {b.get('status', 'not live')} |")
-    if f["pools"]:
-        out += ["", "## Benefit pools", "", "| Pool | Worth a year | Claimed | Over-claimed by | Use cases |", "|---|---|---|---|---|"]
-        for x in f["pools"]:
-            out.append(f"| {x['id']} {x['name']} | {eur(x['annual_value'])} | {eur(x['claims'])} | {eur(x['over_claimed_by'])} | {', '.join(x['use_cases'])} |")
+    return out
+
+
+def _use_case_row(u: dict) -> str:
+    v = u["value"]
+    pct = [str(b["realisation_pct"]) for b in u["benefits"] if b.get("realisation_pct") is not None]
+    findings = "; ".join(f"{x['code']} {x['severity']}: {x['text']}" for x in u["findings"]) or "-"
+    return (f"| {u['id']} {u['name']} | {u['stage']} ({u['months_in_stage']} mo) | {u['tier']} | {eur(v['claimed_annual'])} | "
+            f"{eur(v['measured_run_rate_annual'])} | {', '.join(pct) or '-'} | "
+            f"{eur(v['cash_released_to_date'] + v['validated_value_to_date'])} | "
+            f"{v.get('payback_months_measured') or '-'} / {v.get('payback_months_validated') or '-'} | {u['rag']} | {findings} |")
+
+
+def _benefit_row(u: dict, b: dict) -> str:
+    return (f"| {b['id']} | {u['id']} | {b['type']} | {b['kpi']} | {'none' if b['baseline'] is None else b['baseline']} | "
+            f"{b.get('latest_kpi', '-')} | {'yes' if b.get('control_group') else 'no'} | {b.get('status', 'not live')} |")
+
+
+def _pools(f: dict) -> list[str]:
+    if not f["pools"]:
+        return []
+    return ["", "## Benefit pools", "", "| Pool | Worth a year | Claimed | Over-claimed by | Use cases |", "|---|---|---|---|---|",
+            *(f"| {x['id']} {x['name']} | {eur(x['annual_value'])} | {eur(x['claims'])} | {eur(x['over_claimed_by'])} | "
+              f"{', '.join(x['use_cases'])} |" for x in f["pools"])]
+
+
+def _pipeline(f: dict) -> list[str]:
     pl = f["pipeline"]
-    out += ["", f"## Pipeline (capacity {pl['capacity_weeks']} team-weeks, {pl['weeks_used']} used above the cut line)", "",
-            "| Rank | Use case | Claim | Confidence | Effort (weeks) | Score | Tier | Cut line |", "|---|---|---|---|---|---|---|---|"]
-    for i, x in enumerate(pl["ranked"], 1):
-        out.append(f"| {i} | {x['id']} {x['name']} | {eur(x['claim_annual'])} | {x['confidence']} | {x['effort_weeks']} | "
-                   f"{eur(x['score'])} | {x['tier']} | {'above' if x['above_cut_line'] else 'below'} |")
-    for x in pl["not_ready"]:
-        out.append(f"| - | {x['id']} {x['name']} | not ready to rank: {', '.join(x['missing'])} | | | | | |")
-    out.append("")
-    return "\n".join(out)
+    return ["", f"## Pipeline (capacity {pl['capacity_weeks']} team-weeks, {pl['weeks_used']} used above the cut line)", "",
+            "| Rank | Use case | Claim | Confidence | Effort (weeks) | Score | Tier | Cut line |", "|---|---|---|---|---|---|---|---|",
+            *(f"| {i} | {x['id']} {x['name']} | {eur(x['claim_annual'])} | {x['confidence']} | {x['effort_weeks']} | "
+              f"{eur(x['score'])} | {x['tier']} | {'above' if x['above_cut_line'] else 'below'} |"
+              for i, x in enumerate(pl["ranked"], 1)),
+            *(f"| - | {x['id']} {x['name']} | not ready to rank: {', '.join(x['missing'])} | | | | | |" for x in pl["not_ready"])]
+
+
+def markdown(f: dict) -> str:
+    committed = [u for u in f["use_cases"] if u["rag"] != "pipeline"]
+    return "\n".join([
+        *_header(f), *_ladder(f), *_decisions(f),
+        "", "## Use cases", "",
+        "| Use case | Stage | Tier | Claimed | Run-rate | % | Validated | Payback (measured / validated, months) | Status | Findings |",
+        "|---|---|---|---|---|---|---|---|---|---|", *map(_use_case_row, committed),
+        "", "## Benefits", "",
+        "| Benefit | Use case | Type | KPI | Baseline | Latest | Control group | Status |", "|---|---|---|---|---|---|---|---|",
+        *(_benefit_row(u, b) for u in committed for b in u["benefits"]),
+        *_pools(f), *_pipeline(f), ""])
 
 
 def write_all(f: dict, out) -> None:

@@ -35,72 +35,91 @@ def _num(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
+def _check_benefit(b: dict, pools: set) -> list[str]:
+    bid, base = b["id"], b.get("baseline")
+    if b.get("type") not in TYPES:
+        return [f"{bid}: type must be one of {', '.join(TYPES)}"]
+    out = []
+    if b.get("direction") not in DIRECTIONS:
+        out.append(f"{bid}: direction must be up or down")
+    if b.get("pool") and b["pool"] not in pools:
+        out.append(f"{bid}: pool is not defined in pools")
+    if base is not None and (not isinstance(base, dict) or not _num(base.get("value")) or not base.get("source")):
+        out.append(f"{bid}: baseline needs a numeric value and a source, or null")
+    if b["type"] in FINANCIAL:
+        out += _check_financial(b)
+    if b["type"] == "efficiency" and base is not None and not _num(b.get("minutes_per_unit")):
+        out.append(f"{bid}: an efficiency benefit needs minutes_per_unit")
+    if "control_baseline" in b and not _num(b["control_baseline"]):
+        out.append(f"{bid}: control_baseline must be a number")
+    return out
+
+
+def _check_financial(b: dict) -> list[str]:
+    out = []
+    if not _num(b.get("annual_claim")) or b["annual_claim"] < 0:
+        out.append(f"{b['id']}: a financial benefit needs annual_claim")
+    if b.get("baseline") is not None and not _num(b.get("unit_value")):
+        out.append(f"{b['id']}: a measured financial benefit needs unit_value")
+    if b.get("full_run_rate_from") and not MONTH.match(str(b["full_run_rate_from"])):
+        out.append(f"{b['id']}: full_run_rate_from must be a month YYYY-MM")
+    return out
+
+
+def _check_fields(uc: dict) -> list[str]:
+    """Dates, autonomy and costs of one use case."""
+    u, out = uc["id"], []
+    for f in ("stage_since", "go_live", "risk_signoff"):
+        if uc.get(f) and not DATE.match(str(uc[f])):
+            out.append(f"{u}: {f} must be a date YYYY-MM-DD")
+    if uc["stage"] in ("pilot", "scaled", "retired") and not uc.get("go_live"):
+        out.append(f"{u}: a live use case needs go_live")
+    autonomy = uc.get("triage", {}).get("autonomy")
+    if autonomy and autonomy not in AUTONOMY:
+        out.append(f"{u}: triage autonomy must be one of {', '.join(AUTONOMY)}")
+    costs = uc.get("costs", {})
+    for f in ("build_budget", "build_actual", "run_per_month"):
+        if not _num(costs.get(f, 0)) or costs.get(f, 0) < 0:
+            out.append(f"{u}: costs {f} must be a number of zero or more")
+    if not uc.get("benefits"):
+        out.append(f"{u}: a use case needs at least one benefit")
+    return out
+
+
+def _check_use_case(n: int, uc: dict, pools: set, seen_ucs: set, seen_benefits: set) -> list[str]:
+    missing = [f for f in ("id", "name", "sponsor", "stage", "stage_since") if not uc.get(f)]
+    if missing:
+        return [f"use case {n}: missing {', '.join(missing)}"]
+    u, out = uc["id"], []
+    if u in seen_ucs:
+        out.append(f"use case {n}: duplicate id")
+    seen_ucs.add(u)
+    if uc["stage"] not in STAGES:
+        return [*out, f"{u}: stage must be one of {', '.join(STAGES)}"]
+    out += _check_fields(uc)
+    for b in uc.get("benefits", []):
+        if not b.get("id") or not b.get("kpi_id"):
+            out.append(f"{u}: a benefit needs an id and a kpi_id")
+            continue
+        if b["id"] in seen_benefits:
+            out.append(f"{u}: duplicate benefit id {b['id']}")
+        seen_benefits.add(b["id"])
+        out += _check_benefit(b, pools)
+    return out
+
+
 def validate_portfolio(p: dict) -> list[str]:
     """Problems that stop the run. Messages name the use case, benefit and field; never quote free text."""
-    out: list[str] = []
     ucs = p.get("use_cases")
     if not isinstance(ucs, list) or not ucs:
         return ["portfolio has no use cases"]
+    out = ["a pool needs an id and a numeric annual_value"
+           for x in p.get("pools", []) if not x.get("id") or not _num(x.get("annual_value"))]
     pools = {x.get("id") for x in p.get("pools", [])}
-    for x in p.get("pools", []):
-        if not x.get("id") or not _num(x.get("annual_value")):
-            out.append("a pool needs an id and a numeric annual_value")
-    seen_uc, seen_b = set(), set()
-    for i, uc in enumerate(ucs, 1):
-        missing = [f for f in ("id", "name", "sponsor", "stage", "stage_since") if not uc.get(f)]
-        if missing:
-            out.append(f"use case {i}: missing {', '.join(missing)}")
-            continue
-        u = uc["id"]
-        if u in seen_uc:
-            out.append(f"use case {i}: duplicate id")
-        seen_uc.add(u)
-        if uc["stage"] not in STAGES:
-            out.append(f"{u}: stage must be one of {', '.join(STAGES)}")
-            continue
-        for f in ("stage_since", "go_live", "risk_signoff"):
-            if uc.get(f) and not DATE.match(str(uc[f])):
-                out.append(f"{u}: {f} must be a date YYYY-MM-DD")
-        if STAGES.index(uc["stage"]) >= STAGES.index("pilot") and not uc.get("go_live"):
-            out.append(f"{u}: a live use case needs go_live")
-        t = uc.get("triage", {})
-        if t.get("autonomy") and t["autonomy"] not in AUTONOMY:
-            out.append(f"{u}: triage autonomy must be one of {', '.join(AUTONOMY)}")
-        c = uc.get("costs", {})
-        for f in ("build_budget", "build_actual", "run_per_month"):
-            if not _num(c.get(f, 0)) or c.get(f, 0) < 0:
-                out.append(f"{u}: costs {f} must be a number of zero or more")
-        if not uc.get("benefits"):
-            out.append(f"{u}: a use case needs at least one benefit")
-        for b in uc.get("benefits", []):
-            bid = b.get("id")
-            if not bid or not b.get("kpi_id"):
-                out.append(f"{u}: a benefit needs an id and a kpi_id")
-                continue
-            if bid in seen_b:
-                out.append(f"{u}: duplicate benefit id {bid}")
-            seen_b.add(bid)
-            if b.get("type") not in TYPES:
-                out.append(f"{bid}: type must be one of {', '.join(TYPES)}")
-                continue
-            if b.get("direction") not in DIRECTIONS:
-                out.append(f"{bid}: direction must be up or down")
-            if b.get("pool") and b["pool"] not in pools:
-                out.append(f"{bid}: pool is not defined in pools")
-            base = b.get("baseline")
-            if base is not None and (not isinstance(base, dict) or not _num(base.get("value")) or not base.get("source")):
-                out.append(f"{bid}: baseline needs a numeric value and a source, or null")
-            if b["type"] in FINANCIAL:
-                if not _num(b.get("annual_claim")) or b["annual_claim"] < 0:
-                    out.append(f"{bid}: a financial benefit needs annual_claim")
-                if base is not None and not _num(b.get("unit_value")):
-                    out.append(f"{bid}: a measured financial benefit needs unit_value")
-                if b.get("full_run_rate_from") and not MONTH.match(str(b["full_run_rate_from"])):
-                    out.append(f"{bid}: full_run_rate_from must be a month YYYY-MM")
-            if b["type"] == "efficiency" and base is not None and not _num(b.get("minutes_per_unit")):
-                out.append(f"{bid}: an efficiency benefit needs minutes_per_unit")
-            if "control_baseline" in b and not _num(b["control_baseline"]):
-                out.append(f"{bid}: control_baseline must be a number")
+    seen_ucs: set = set()
+    seen_benefits: set = set()
+    for n, uc in enumerate(ucs, 1):
+        out += _check_use_case(n, uc, pools, seen_ucs, seen_benefits)
     return out
 
 

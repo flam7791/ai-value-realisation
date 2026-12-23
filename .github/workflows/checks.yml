@@ -22,6 +22,11 @@ jobs:
         run: python evals/check_note.py reports/example/facts.json reports/example/note.md
       - name: Skill limits
         run: python tools/check_limits.py --platform claude-skill agent/value-review
+      - name: Style, complexity limit and types
+        run: |
+          pip install "ruff>=0.6" "mypy>=1.11"
+          ruff check .
+          mypy
       - name: Engineering standards (ai-engineering-framework)
         run: |
           pip install "git+https://github.com/flam7791/ai-engineering-framework@v0.3.0"

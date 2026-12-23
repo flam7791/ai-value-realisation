@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "evals"))
 
-from avr import engine, io, report  # noqa: E402
 import check_note  # noqa: E402
+
+from avr import engine, io, report  # noqa: E402
 
 RULES = io.load_rules()
 AS_OF = date(2026, 11, 30)
